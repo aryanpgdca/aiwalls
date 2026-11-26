@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AI Wallpapers Hub — 3D Luxury 4K Wallpaper Gallery</title>
+  <meta name="description" content="AI Wallpapers Hub — Ultra-sleek 3D dark-mode luxury wallpaper gallery with live Google Drive sync and interactive Phone Lockscreen preview." />
+  <meta name="theme-color" content="#05050a" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05050a',
+            crimson: '#ff1e56',
+            violetNeon: '#8b5cf6',
+            cyanNeon: '#06b6d4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js CDN (with graceful 2D Canvas fallback inside script if unavailable) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <style>
+    /* Custom base styling for 3D luxury dark theme & card tilt mechanics */
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #05050a;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Sleek custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05050a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 30, 86, 0.55);
+    }
+
+    /* Metallic Chrome Gradient Typography */
+    .chrome-text {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 25%, #a78bfa 50%, #38bdf8 75%, #ff1e56 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: chromeShift 8s ease-in-out infinite;
+    }
+
+    @keyframes chromeShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(12, 12, 22, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 3D Perspective Tilt Card */
+    .tilt-stage {
+      perspective: 1100px;
+    }
+
+    .wall-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+
+    .wall-card:hover {
+      box-shadow: 0 22px 45px -10px rgba(139, 92, 246, 0.32), 0 0 24px -4px rgba(6, 182, 212, 0.22);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .wall-card:active {
+      transform: scale(0.975);
+    }
+
+    /* Specular Glare Overlay on 3D Cards */
+    .card-glare {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.26) 0%, rgba(139, 92, 246, 0.08) 32%, transparent 65%);
+      mix-blend-mode: screen;
+      z-index: 15;
+    }
+
+    .wall-card:hover .card-glare {
+      opacity: 1;
+    }
+
+    /* Ambient Glow Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.32;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(30px, -25px, 0) scale(1.12); }
+    }
+
+    /* Frameless 19.5:9 Smartphone Lockscreen Frame */
+    .phone-frame {
+      aspect-ratio: 9 / 19.5;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.16),
+        0 0 0 7px #0c0c14,
+        0 0 0 9px rgba(148, 163, 184, 0.22),
+        0 30px 80px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Smooth hide scrollbar for horizontal filter strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle fade-up animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+
+    /* ═══ PREMIUM 3D VISUAL UPGRADE ═══ */
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% -12%, rgba(124, 58, 237, .22), transparent 48%),
+        radial-gradient(ellipse at 100% 45%, rgba(6, 182, 212, .09), transparent 38%),
+        linear-gradient(180deg, #070711 0%, #05050a 48%, #080611 100%);
+      background-attachment: fixed;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .17;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    #bg-3d-canvas { opacity: .82; }
+    header {
+      box-shadow: 0 12px 40px rgba(0,0,0,.22), inset 0 -1px 0 rgba(255,255,255,.035);
+    }
+    header > div { min-height: 72px; }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(24,20,42,.78), rgba(9,10,22,.72));
+      border-color: rgba(196,181,253,.16);
+      box-shadow: 0 24px 70px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.11), 0 0 35px rgba(124,58,237,.07);
+    }
+    main { isolation: isolate; }
+    #top > section:first-child { position: relative; padding: 24px 0 12px; }
+    #top > section:first-child::before,
+    #top > section:first-child::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(2px);
+    }
+    #top > section:first-child::before {
+      width: 190px; height: 190px; left: -115px; top: 5px;
+      border: 1px solid rgba(167,139,250,.24);
+      box-shadow: 0 0 45px rgba(139,92,246,.18), inset 0 0 35px rgba(6,182,212,.08);
+      animation: orbitFloat 12s ease-in-out infinite;
+    }
+    #top > section:first-child::after {
+      width: 115px; height: 115px; right: -55px; top: 30px;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), rgba(6,182,212,.16) 20%, rgba(139,92,246,.12) 52%, transparent 72%);
+      box-shadow: 0 0 60px rgba(6,182,212,.14);
+      animation: orbitFloat 9s ease-in-out infinite reverse;
+    }
+    @keyframes orbitFloat { 0%,100% { transform: translate3d(0,0,0) rotate(0deg); } 50% { transform: translate3d(12px,-16px,0) rotate(12deg); } }
+    .chrome-text {
+      filter: drop-shadow(0 5px 22px rgba(139,92,246,.25));
+      text-shadow: 0 0 35px rgba(139,92,246,.12);
+    }
+    .hero-pills span {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px;
+      color: rgba(226,232,240,.88); font-size: 10px; font-weight: 600; letter-spacing: .035em;
+      border: 1px solid rgba(196,181,253,.17); border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 24px rgba(0,0,0,.16);
+      backdrop-filter: blur(12px);
+    }
+    .hero-pills i { color: #a78bfa; font-style: normal; font-size: 13px; }
+    .tilt-stage { perspective: 1400px; transform-style: preserve-3d; }
+    .wall-card {
+      border-radius: 22px !important;
+      box-shadow: 0 14px 34px rgba(0,0,0,.34), 0 2px 0 rgba(255,255,255,.04) inset;
+      transform: translateZ(0);
+    }
+    .wall-card::after {
+      content: ""; position: absolute; inset: 0; z-index: 12; pointer-events: none;
+      border-radius: inherit; border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(145deg, rgba(255,255,255,.12), transparent 23%, transparent 72%, rgba(139,92,246,.12));
+      opacity: .8;
+    }
+    .wall-card:hover {
+      box-shadow: 0 30px 65px rgba(0,0,0,.48), 0 0 36px rgba(139,92,246,.2), 0 0 12px rgba(6,182,212,.12);
+    }
+    #btn-sort, #btn-refresh, #btn-open-drive, #btn-footer-connect {
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    }
+    #btn-sort:hover, #btn-refresh:hover { transform: translateY(-2px); }
+    #btn-open-drive { box-shadow: 0 10px 30px rgba(139,92,246,.25), inset 0 1px 0 rgba(255,255,255,.25); }
+    #btn-open-drive:hover { transform: translateY(-2px); box-shadow: 0 15px 38px rgba(139,92,246,.36); }
+    #search-input { box-shadow: inset 0 2px 8px rgba(0,0,0,.22); }
+    #search-input:focus { box-shadow: 0 0 0 3px rgba(139,92,246,.12), inset 0 2px 8px rgba(0,0,0,.2); }
+    footer { box-shadow: 0 -18px 60px rgba(0,0,0,.2); }
+    /* Contact CTA: reliable tap target and responsive header layout */
+    #btn-contact, #footer-contact {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      min-height: 42px;
+      min-width: 44px;
+      pointer-events: auto;
+      touch-action: manipulation;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    #btn-contact:focus-visible, #footer-contact:focus-visible {
+      outline: 2px solid #a78bfa;
+      outline-offset: 3px;
+    }
+    @media (max-width: 480px) {
+      header > div {
+        height: auto !important;
+        min-height: 72px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+        flex-wrap: wrap;
+        row-gap: 9px;
+      }
+      header > div > a:first-child { flex: 1 1 auto; min-width: 0; }
+      header > div > div:last-child {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      #btn-refresh { padding: 10px; }
+      #btn-open-drive { padding: 10px 12px; min-height: 42px; }
+      #btn-contact { padding: 10px 13px; min-height: 42px; }
+    }
+    @media (max-width: 640px) {
+      #top > section:first-child { padding-top: 18px; }
+      #top > section:first-child::before { width: 130px; height: 130px; left: -95px; }
+      #top > section:first-child::after { width: 85px; height: 85px; right: -42px; }
+      .hero-pills { gap: 6px; }
+      .hero-pills span { padding: 7px 9px; font-size: 9px; }
+      .wall-card { border-radius: 17px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen bg-[#05050a] text-slate-100 antialiased selection:bg-violet-500/40 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- 3D BACKGROUND LAYER (Three.js WebGL + Graceful 2D Canvas Fallback)      -->
+  <!-- ======================================================================= -->
+  <canvas id="bg-3d-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Ambient Neon Radial Glows -->
+  <div class="ambient-orb w-72 h-72 sm:w-96 sm:h-96 bg-[#ff1e56] -top-24 -left-20"></div>
+  <div class="ambient-orb w-80 h-80 sm:w-[28rem] sm:h-[28rem] bg-[#8b5cf6] top-1/3 -right-28" style="animation-delay: -5s;"></div>
+  <div class="ambient-orb w-72 h-72 sm:w-96 sm:h-96 bg-[#06b6d4] bottom-0 left-1/4" style="animation-delay: -10s;"></div>
+
+  <!-- ======================================================================= -->
+  <!-- STICKY GLASS NAVBAR                                                     -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#05050a]/75 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#ff1e56] via-[#8b5cf6] to-[#06b6d4] p-[1.5px] shadow-lg shadow-violet-500/25 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[10.5px] bg-[#070712] flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-base sm:text-lg font-extrabold tracking-tight chrome-text">AI Wallpapers Hub</span>
+          <span class="hidden sm:block text-[10px] uppercase tracking-[0.22em] text-slate-400">3D Luxury 4K Vault</span>
+        </div>
+      </a>
+
+      <!-- Right Controls: Live Status, Refresh & Connect G-Drive -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Connection Status Badge -->
+        <div id="status-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-violet-500/15 border border-violet-400/30 text-violet-200">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+          <span id="status-text">Demo Gallery</span>
+        </div>
+
+        <!-- Refresh Button -->
+        <button id="btn-refresh" type="button" title="Refresh Gallery"
+          class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white transition-all">
+          <svg id="refresh-icon" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- Connect G-Drive CTA -->
+        <button id="btn-open-drive" type="button"
+          class="flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#ff1e56] via-[#8b5cf6] to-[#06b6d4] hover:brightness-110 active:scale-95 shadow-lg shadow-violet-500/25 transition-all">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <span>Connect G-Drive</span>
+        </button>
+
+        <!-- Contact CTA (top-right, beside Connect G-Drive) -->
+        <a id="btn-contact" href="https://linktr.ee/aryanporwal" target="_blank" rel="noopener noreferrer"
+          aria-label="Contact Aryan (opens in a new tab)"
+          title="Contact Aryan"
+          class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-violet-100 bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 hover:border-violet-300/70 hover:shadow-lg hover:shadow-violet-500/20 active:scale-95 transition-all whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.4 3.2 11.2h5.1L12 7.5l3.7 3.7h5.1L12 2.4Zm-8.8 9.9 8.8 8.8 8.8-8.8h-5.1L12 16l-3.7-3.7H3.2Z" />
+          </svg>
+          <span>Contact</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT                                                            -->
+  <!-- ======================================================================= -->
+  <main id="top" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-20">
+
+    <!-- HERO SECTION -->
+    <section class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 animate-fade-up">
+      <!-- Mobile Status Pill -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/10 text-slate-300 mb-4">
+        <span id="mobile-status-dot" class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+        <span id="mobile-status-text">Interactive 3D Gallery • Demo Collection</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.08] mb-3.5">
+        <span class="chrome-text">AI Wallpapers Hub</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed px-2">
+        Ultra-crisp 3D luxury &amp; AMOLED wallpapers engineered for modern displays. Sync your own <span class="text-slate-200 font-medium">Google Drive</span> folder in seconds and preview live on a frameless phone lockscreen.
+      </p>
+      <div class="hero-pills flex flex-wrap items-center justify-center gap-2 mt-5 px-2">
+        <span><i>✦</i> Curated 4K collection</span>
+        <span><i>◈</i> 3D live preview</span>
+        <span><i>↗</i> Instant HD download</span>
+      </div>
+    </section>
+
+    <!-- ERROR / INFO BANNER (Hidden unless needed) -->
+    <div id="alert-banner" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl border border-rose-500/35 bg-rose-500/10 backdrop-blur-xl text-rose-100 text-xs sm:text-sm">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+        </svg>
+        <div class="flex-1 space-y-1">
+          <p id="alert-title" class="font-semibold text-rose-200">Connection Issue</p>
+          <p id="alert-message" class="text-rose-200/80 leading-relaxed"></p>
+        </div>
+        <button id="btn-dismiss-alert" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-rose-200">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH & SORT TOOLBAR -->
+    <section class="glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 mb-6 sm:mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Search Input + Sort -->
+        <div class="flex items-center gap-2.5 flex-1">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="Search wallpapers, styles, filename..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-violet-400/60 focus:bg-white/[0.07] focus:outline-none text-sm text-white placeholder-slate-400 transition-all" />
+            <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Sort Toggle Button -->
+          <button id="btn-sort" type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-xs sm:text-sm font-medium text-slate-200 whitespace-nowrap transition-all shrink-0">
+            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+            </svg>
+            <span id="sort-label">Newest</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="flex items-center justify-between text-xs text-slate-400 px-1 mb-4">
+      <span id="results-count">Loading gallery...</span>
+      <span id="source-meta" class="hidden sm:inline">9:19.5 Ultra HD Ready</span>
+    </div>
+
+    <!-- LOADING SKELETON GRID -->
+    <div id="loading-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div class="aspect-[9/16] rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse"></div>
+      <div class="aspect-[9/16] rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse"></div>
+      <div class="aspect-[9/16] rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse"></div>
+      <div class="aspect-[9/16] rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse"></div>
+    </div>
+
+    <!-- WALLPAPER GALLERY GRID -->
+    <section id="gallery-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></section>
+
+    <!-- EMPTY STATE -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 glass-panel rounded-3xl max-w-md mx-auto">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-1">No Wallpapers Found</h3>
+      <p id="empty-state-msg" class="text-sm text-slate-400 mb-5">Try another search term.</p>
+      <button id="btn-reset-filters" type="button"
+        class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition-all">
+        Show All Wallpapers
+      </button>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/10 bg-[#05050a]/80 backdrop-blur-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold chrome-text text-sm">AI Wallpapers Hub</span>
+        <span>•</span>
+        <span>GitHub Pages Ready</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <a id="footer-contact" href="https://linktr.ee/aryanporwal" target="_blank" rel="noopener noreferrer"
+          aria-label="Contact Aryan (opens in a new tab)"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-violet-400/35 bg-violet-500/10 px-3 py-2 text-violet-200 hover:text-white hover:bg-violet-500/20 hover:border-violet-300/60 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.4 3.2 11.2h5.1L12 7.5l3.7 3.7h5.1L12 2.4Zm-8.8 9.9 8.8 8.8 8.8-8.8h-5.1L12 16l-3.7-3.7H3.2Z" />
+          </svg>
+          <span>Contact Aryan</span>
+        </a>
+        <button id="btn-footer-connect" type="button" class="hover:text-white transition-colors">Configure Google Drive</button>
+        <span class="hidden sm:inline">•</span>
+        <span>3D Interactive Vault</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LIGHTBOX & LIVE IST PHONE LOCKSCREEN PREVIEW MODAL                      -->
+  <!-- ======================================================================= -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-[#030308]/92 backdrop-blur-2xl flex flex-col">
+    <!-- Top Lightbox Header -->
+    <div class="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 border-b border-white/10 bg-black/30 shrink-0">
+      <div class="min-w-0">
+        <h2 id="lb-title" class="text-sm sm:text-base font-bold text-white truncate">Wallpaper Title</h2>
+        <p id="lb-meta" class="text-[11px] sm:text-xs text-slate-400 truncate">Category • HD</p>
+      </div>
+
+      <!-- Mode Switcher: Full Art vs Phone Lockscreen -->
+      <div class="flex items-center p-1 rounded-xl bg-white/[0.06] border border-white/10 shrink-0">
+        <button id="btn-view-art" type="button"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow">
+          Full Art
+        </button>
+        <button id="btn-view-phone" type="button"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          Lockscreen
+        </button>
+      </div>
+
+      <!-- Close Button -->
+      <button id="btn-close-lb" type="button" aria-label="Close Preview"
+        class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 transition-all shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Lightbox Stage (Supports Touch Swipe) -->
+    <div id="lb-stage" class="relative flex-1 flex items-center justify-center p-3 sm:p-6 overflow-hidden select-none">
+      <!-- Previous Button -->
+      <button id="btn-lb-prev" type="button" aria-label="Previous Wallpaper"
+        class="absolute left-2 sm:left-6 z-20 p-2.5 sm:p-3.5 rounded-full bg-black/55 hover:bg-white/15 border border-white/15 text-white backdrop-blur-md active:scale-95 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Next Button -->
+      <button id="btn-lb-next" type="button" aria-label="Next Wallpaper"
+        class="absolute right-2 sm:right-6 z-20 p-2.5 sm:p-3.5 rounded-full bg-black/55 hover:bg-white/15 border border-white/15 text-white backdrop-blur-md active:scale-95 transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- VIEW 1: FULL ART VIEW -->
+      <div id="lb-art-wrapper" class="relative max-h-full max-w-full flex items-center justify-center">
+        <div id="lb-img-spinner" class="hidden absolute inset-0 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-full border-2 border-violet-500/30 border-t-cyan-400 animate-spin"></div>
+        </div>
+        <img id="lb-art-img" src="" alt="Wallpaper Preview"
+          class="max-h-[70vh] sm:max-h-[75vh] max-w-[86vw] sm:max-w-[75vw] w-auto h-auto rounded-2xl sm:rounded-3xl object-contain shadow-2xl border border-white/15 bg-[#0a0a14]" />
+      </div>
+
+      <!-- VIEW 2: 19.5:9 FRAMELESS PHONE LOCKSCREEN MOCKUP (LIVE IST CLOCK) -->
+      <div id="lb-phone-wrapper" class="hidden h-[66vh] sm:h-[74vh] max-h-[680px] flex items-center justify-center">
+        <div class="phone-frame relative h-full rounded-[2.6rem] overflow-hidden bg-black">
+          <!-- Wallpaper Layer -->
+          <img id="lb-phone-img" src="" alt="Lockscreen Preview" class="w-full h-full object-cover" />
+
+          <!-- Subtle Top & Bottom Vignette for Clock Legibility -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55 pointer-events-none"></div>
+
+          <!-- Top Status Bar + Dynamic Island -->
+          <div class="absolute top-2.5 inset-x-4 flex items-center justify-between text-[10px] font-semibold text-white/95 z-10 pointer-events-none">
+            <span id="phone-status-time">11:46</span>
+            <div class="w-20 h-5 rounded-full bg-black/95 border border-white/10 shadow-inner flex items-center justify-end pr-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-950 ring-1 ring-indigo-500/40"></span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[9px] tracking-tighter">5G</span>
+              <div class="w-4 h-2.5 rounded-[3px] border border-white/80 p-[1px] flex items-center">
+                <div class="w-full h-full bg-white rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live IST Lockscreen Clock & Date -->
+          <div class="absolute top-12 inset-x-0 text-center px-3 z-10 pointer-events-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)]">
+            <div class="flex items-center justify-center gap-1 mb-0.5 text-white/85">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 5a3 3 0 116 0v3H9V6z"/>
+              </svg>
+              <span class="text-[10px] uppercase tracking-[0.2em] font-semibold">IST Live</span>
+            </div>
+            <div id="phone-ist-date" class="text-xs font-medium text-white/90 tracking-wide">Thursday, 26 November</div>
+            <div id="phone-ist-time" class="text-5xl sm:text-6xl font-extrabold text-white tracking-tight leading-none mt-1">23:46</div>
+          </div>
+
+          <!-- Notification Glass Pill -->
+          <div class="absolute bottom-20 inset-x-3.5 z-10 pointer-events-none">
+            <div class="rounded-2xl bg-black/45 backdrop-blur-xl border border-white/15 px-3 py-2.5 flex items-center gap-2.5 shadow-lg">
+              <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#ff1e56] to-[#8b5cf6] flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5z" />
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1 text-left">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-bold text-white truncate">AI Wallpapers Hub</span>
+                  <span class="text-white/60">now</span>
+                </div>
+                <p class="text-[10px] text-white/80 truncate">4K AMOLED Wallpaper applied</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Flashlight & Camera Shortcuts -->
+          <div class="absolute bottom-6 inset-x-6 flex items-center justify-between z-10 pointer-events-none">
+            <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/90">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/90">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Home Bar -->
+          <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-24 h-1 rounded-full bg-white/80 pointer-events-none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Lightbox Action Bar -->
+    <div class="px-3 sm:px-6 py-3.5 border-t border-white/10 bg-black/40 shrink-0">
+      <div class="max-w-xl mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
+        <!-- Favorite Button -->
+        <button id="btn-lb-fav" type="button"
+          class="flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-semibold text-white transition-all active:scale-95">
+          <svg id="lb-fav-icon" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span id="lb-fav-text" class="hidden sm:inline">Favorite</span>
+        </button>
+
+        <!-- Copy Share Link Button -->
+        <button id="btn-lb-share" type="button"
+          class="flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-semibold text-white transition-all active:scale-95">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span>Share Link</span>
+        </button>
+
+        <!-- Direct HD Download Button -->
+        <button id="btn-lb-download" type="button"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff1e56] via-[#8b5cf6] to-[#06b6d4] hover:brightness-110 text-xs sm:text-sm font-bold text-white shadow-lg shadow-violet-500/30 transition-all active:scale-95">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download HD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CONNECT GOOGLE DRIVE MODAL (2 MODES + 1-CLICK APPS SCRIPT & GH CONFIG)  -->
+  <!-- ======================================================================= -->
+  <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden my-auto border border-white/15 shadow-2xl animate-fade-up">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 bg-white/[0.02]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff1e56] to-[#06b6d4] flex items-center justify-center text-white">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Connect Google Drive Folder</h2>
+            <p class="text-xs text-slate-400">Sync wallpapers live &amp; export config for GitHub Pages</p>
+          </div>
+        </div>
+        <button id="btn-close-drive" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+        <!-- Mode Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <button id="tab-apps-script" type="button"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow">
+            Mode 1: Apps Script (No API Key)
+          </button>
+          <button id="tab-drive-api" type="button"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+            Mode 2: Drive API v3
+          </button>
+        </div>
+
+        <!-- MODE 1 PANEL: GOOGLE APPS SCRIPT -->
+        <div id="panel-apps-script" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-400/25 text-xs text-violet-100 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-violet-200">Quick Setup (100% Free, Zero API Key):</span>
+              <a href="https://script.google.com" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 underline font-semibold">
+                Open script.google.com
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300 leading-relaxed">
+              <li>Make sure your Google Drive folder is shared as <strong class="text-white">Anyone with the link (Viewer)</strong>.</li>
+              <li>Click <strong class="text-white">Copy Clean Apps Script Code</strong> below, open <strong class="text-white">script.google.com</strong>, delete all existing code in <code class="text-cyan-300">Code.gs</code>, and paste.</li>
+              <li>Click <strong class="text-white">Save → Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+              <li>Paste the generated <strong class="text-white">Web App URL</strong> below!</li>
+            </ol>
+
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              <button id="btn-copy-script" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-all active:scale-95">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copy Clean Apps Script Code</span>
+              </button>
+              <button id="btn-toggle-script-preview" type="button"
+                class="px-3 py-2 rounded-xl bg-black/30 hover:bg-black/50 border border-white/10 text-xs text-slate-300 transition-all">
+                View Code
+              </button>
+            </div>
+
+            <pre id="script-code-preview" class="hidden mt-2 p-3 rounded-xl bg-[#04040a] border border-white/10 text-[11px] text-cyan-200 overflow-x-auto leading-relaxed"></pre>
+          </div>
+
+          <div>
+            <label for="input-script-url" class="block text-xs font-semibold text-slate-300 mb-1.5">Google Apps Script Web App URL *</label>
+            <input id="input-script-url" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+
+          <div>
+            <label for="input-script-folder" class="block text-xs font-semibold text-slate-300 mb-1.5">Google Drive Folder Link or ID <span class="text-slate-500 font-normal">(Optional if already pasted inside script)</span></label>
+            <input id="input-script-folder" type="text" placeholder="https://drive.google.com/drive/folders/1AbCdEf... or Folder ID"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+        </div>
+
+        <!-- MODE 2 PANEL: GOOGLE DRIVE API v3 -->
+        <div id="panel-drive-api" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 text-xs text-cyan-100 leading-relaxed">
+            Use a public Google Drive folder shared as <strong class="text-white">Anyone with the link</strong> along with a <strong class="text-white">Google Cloud API Key</strong> (with Google Drive API enabled).
+          </div>
+
+          <div>
+            <label for="input-api-folder" class="block text-xs font-semibold text-slate-300 mb-1.5">Google Drive Folder Link or ID *</label>
+            <input id="input-api-folder" type="text" placeholder="https://drive.google.com/drive/folders/1AbCdEf... or Folder ID"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+
+          <div>
+            <label for="input-api-key" class="block text-xs font-semibold text-slate-300 mb-1.5">Google Drive API Key *</label>
+            <input id="input-api-key" type="text" placeholder="AIzaSy..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-gh-config" type="button"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-slate-200 transition-all active:scale-95">
+              <svg class="w-4 h-4 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>Copy GitHub Config</span>
+            </button>
+            <button id="btn-use-demo" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/10 text-xs font-semibold text-slate-300 transition-all">
+              Demo Mode
+            </button>
+          </div>
+
+          <button id="btn-save-connect" type="button"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff1e56] via-[#8b5cf6] to-[#06b6d4] hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all active:scale-95">
+            Save &amp; Connect Live
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert/confirm completely)        -->
+  <!-- ======================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                                  -->
+  <!-- ======================================================================= -->
+  <script>
+    /* =========================================================================
+       1. GITHUB PAGES PERMANENT CONFIGURATION
+       -------------------------------------------------------------------------
+       Once you test your Google Drive link using the "Connect G-Drive" button,
+       click "Copy GitHub Config" and replace the object below before pushing
+       index.html to GitHub Pages. All visitors will automatically see your
+       live Google Drive wallpapers!
+    ========================================================================= */
+    const GITHUB_CONFIG = {
+      mode: 'apps_script', // 'apps_script' | 'drive_api'
+      appsScriptUrl: '',   // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
+      folderId: '',        // Optional for Apps Script, required for Drive API
+      apiKey: ''           // Required only when mode is 'drive_api'
+    };
+
+    /* =========================================================================
+       2. CONSTANTS, CLEAN APPS SCRIPT TEMPLATE & STATE
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      CONFIG: 'ai_wallpapers_hub_config_v2',
+      FAVS: 'ai_wallpapers_hub_favs_v2'
+    };
+
+    const CLEAN_APPS_SCRIPT_CODE = [
+      'function doGet(e) {',
+      '  try {',
+      '    var folderId = (e && e.parameter && e.parameter.folderId)',
+      '      ? e.parameter.folderId',
+      '      : "PASTE_YOUR_FOLDER_ID_HERE";',
+      '',
+      '    var folder = DriveApp.getFolderById(folderId);',
+      '    var files = folder.getFiles();',
+      '    var list = [];',
+      '',
+      '    while (files.hasNext()) {',
+      '      var f = files.next();',
+      '      var mime = f.getMimeType();',
+      '      if (mime && mime.indexOf("image/") === 0) {',
+      '        list.push({',
+      '          id: f.getId(),',
+      '          name: f.getName(),',
+      '          mimeType: mime,',
+      '          size: f.getSize(),',
+      '          createdTime: f.getDateCreated().toISOString()',
+      '        });',
+      '      }',
+      '    }',
+      '',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify(list))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify({ error: err.message }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}'
+    ].join('\n');
+
+
+    const state = {
+      config: { ...GITHUB_CONFIG },
+      isLiveDrive: false,
+      allWallpapers: [],
+      filteredWallpapers: [],
+      demoCache: null,
+      favorites: new Set(),
+      searchQuery: '',
+      sortMode: 'newest', // 'newest' | 'name-asc' | 'name-desc'
+      lightboxIndex: -1,
+      lightboxView: 'art', // 'art' | 'phone'
+      activeModalTab: 'apps_script',
+      istClockTimer: null
+    };
+
+    /* =========================================================================
+       3. DOM ELEMENTS CACHE
+    ========================================================================= */
+    const dom = {
+      bgCanvas: document.getElementById('bg-3d-canvas'),
+      statusBadge: document.getElementById('status-badge'),
+      statusDot: document.getElementById('status-dot'),
+      statusText: document.getElementById('status-text'),
+      mobileStatusDot: document.getElementById('mobile-status-dot'),
+      mobileStatusText: document.getElementById('mobile-status-text'),
+      btnRefresh: document.getElementById('btn-refresh'),
+      refreshIcon: document.getElementById('refresh-icon'),
+      btnOpenDrive: document.getElementById('btn-open-drive'),
+      btnFooterConnect: document.getElementById('btn-footer-connect'),
+      alertBanner: document.getElementById('alert-banner'),
+      alertTitle: document.getElementById('alert-title'),
+      alertMessage: document.getElementById('alert-message'),
+      btnDismissAlert: document.getElementById('btn-dismiss-alert'),
+      searchInput: document.getElementById('search-input'),
+      btnClearSearch: document.getElementById('btn-clear-search'),
+      btnSort: document.getElementById('btn-sort'),
+      sortLabel: document.getElementById('sort-label'),
+      resultsCount: document.getElementById('results-count'),
+      sourceMeta: document.getElementById('source-meta'),
+      loadingGrid: document.getElementById('loading-grid'),
+      galleryGrid: document.getElementById('gallery-grid'),
+      emptyState: document.getElementById('empty-state'),
+      emptyStateMsg: document.getElementById('empty-state-msg'),
+      btnResetFilters: document.getElementById('btn-reset-filters'),
+
+      // Lightbox
+      lbModal: document.getElementById('lightbox-modal'),
+      lbTitle: document.getElementById('lb-title'),
+      lbMeta: document.getElementById('lb-meta'),
+      btnViewArt: document.getElementById('btn-view-art'),
+      btnViewPhone: document.getElementById('btn-view-phone'),
+      btnCloseLb: document.getElementById('btn-close-lb'),
+      lbStage: document.getElementById('lb-stage'),
+      btnLbPrev: document.getElementById('btn-lb-prev'),
+      btnLbNext: document.getElementById('btn-lb-next'),
+      lbArtWrapper: document.getElementById('lb-art-wrapper'),
+      lbArtImg: document.getElementById('lb-art-img'),
+      lbImgSpinner: document.getElementById('lb-img-spinner'),
+      lbPhoneWrapper: document.getElementById('lb-phone-wrapper'),
+      lbPhoneImg: document.getElementById('lb-phone-img'),
+      phoneStatusTime: document.getElementById('phone-status-time'),
+      phoneIstDate: document.getElementById('phone-ist-date'),
+      phoneIstTime: document.getElementById('phone-ist-time'),
+      btnLbFav: document.getElementById('btn-lb-fav'),
+      lbFavIcon: document.getElementById('lb-fav-icon'),
+      lbFavText: document.getElementById('lb-fav-text'),
+      btnLbShare: document.getElementById('btn-lb-share'),
+      btnLbDownload: document.getElementById('btn-lb-download'),
+
+      // Drive Modal
+      driveModal: document.getElementById('drive-modal'),
+      btnCloseDrive: document.getElementById('btn-close-drive'),
+      tabAppsScript: document.getElementById('tab-apps-script'),
+      tabDriveApi: document.getElementById('tab-drive-api'),
+      panelAppsScript: document.getElementById('panel-apps-script'),
+      panelDriveApi: document.getElementById('panel-drive-api'),
+      btnCopyScript: document.getElementById('btn-copy-script'),
+      btnToggleScriptPreview: document.getElementById('btn-toggle-script-preview'),
+      scriptCodePreview: document.getElementById('script-code-preview'),
+      inputScriptUrl: document.getElementById('input-script-url'),
+      inputScriptFolder: document.getElementById('input-script-folder'),
+      inputApiFolder: document.getElementById('input-api-folder'),
+      inputApiKey: document.getElementById('input-api-key'),
+      btnCopyGhConfig: document.getElementById('btn-copy-gh-config'),
+      btnUseDemo: document.getElementById('btn-use-demo'),
+      btnSaveConnect: document.getElementById('btn-save-connect'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    /* =========================================================================
+       4. UTILITIES: TOASTS, CLIPBOARD (iFrame-safe), FOLDER ID EXTRACTOR
+    ========================================================================= */
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'border-emerald-400/40 bg-emerald-950/90 text-emerald-100',
+        error: 'border-rose-400/40 bg-rose-950/90 text-rose-100',
+        info: 'border-violet-400/40 bg-[#121225]/95 text-slate-100'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-3 ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-3');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Reliable copy using document.execCommand('copy') for iframe/mobile compatibility
+    function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+
+        if (copied) {
+          showToast(successMsg, 'success');
+          return true;
+        }
+        throw new Error('execCommand returned false');
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg, 'success'))
+            .catch(() => showToast('Copy blocked by browser. Please copy manually.', 'error'));
+        } else {
+          showToast('Unable to copy automatically.', 'error');
+        }
+        return false;
+      }
+    }
+
+    // Extracts clean Google Drive Folder ID from either a full URL or raw ID
+    function extractDriveFolderId(raw) {
+      const val = (raw || '').trim();
+      if (!val) return '';
+      const folderMatch = val.match(/\/folders\/([a-zA-Z0-9_-]{10,})/);
+      if (folderMatch) return folderMatch[1];
+      const idParamMatch = val.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (idParamMatch) return idParamMatch[1];
+      return val.replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function formatFileSize(bytes) {
+      const num = Number(bytes);
+      if (!num || isNaN(num)) return 'HD';
+      if (num >= 1048576) return `${(num / 1048576).toFixed(1)} MB`;
+      return `${Math.max(1, Math.round(num / 1024))} KB`;
+    }
+
+    function cleanDisplayTitle(name) {
+      if (!name) return 'Untitled Wallpaper';
+      return name
+        .replace(/\.[a-zA-Z0-9]{2,5}$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+    }
+
+    function inferCategory(name) {
+      const lower = (name || '').toLowerCase();
+      if (/(neon|cyber|3d|synth|sci|robo|tron|matrix|laser|futur|hyper)/.test(lower)) return 'Neon 3D';
+      if (/(abstract|fluid|liquid|nebula|space|galaxy|aurora|wave|prism|portal)/.test(lower)) return 'Abstract';
+      return 'Dark Luxury';
+    }
+
+    function showBanner(title, message) {
+      dom.alertTitle.textContent = title;
+      dom.alertMessage.textContent = message;
+      dom.alertBanner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      dom.alertBanner.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       5. 3D INTERACTIVE BACKGROUND (Three.js + Graceful 2D Canvas Fallback)
+    ========================================================================= */
+    function init3DBackground() {
+      const canvas = dom.bgCanvas;
+      if (!canvas) return;
+
+      // Try Three.js WebGL first
+      try {
+        if (typeof THREE === 'undefined') {
+          throw new Error('Three.js not loaded');
+        }
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.z = 22;
+
+        // Floating Wireframe Crystals / Shards
+        const shards = [];
+        const shardConfigs = [
+          { geo: new THREE.IcosahedronGeometry(2.6, 0), color: 0x8b5cf6, pos: [-9, 4.5, -4], speed: 0.004 },
+          { geo: new THREE.OctahedronGeometry(2.1, 0), color: 0xff1e56, pos: [9.5, -3.5, -5], speed: 0.005 },
+          { geo: new THREE.TetrahedronGeometry(2.2, 0), color: 0x06b6d4, pos: [6.5, 6.2, -9], speed: 0.0035 },
+          { geo: new THREE.IcosahedronGeometry(1.7, 0), color: 0x38bdf8, pos: [-7.5, -6, -7], speed: 0.0045 },
+          { geo: new THREE.OctahedronGeometry(1.5, 0), color: 0xc084fc, pos: [0.5, 8, -11], speed: 0.003 }
+        ];
+
+        shardConfigs.forEach((cfg, idx) => {
+          const mat = new THREE.MeshBasicMaterial({
+            color: cfg.color,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.28
+          });
+          const mesh = new THREE.Mesh(cfg.geo, mat);
+          mesh.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+          mesh.userData = { baseY: cfg.pos[1], speed: cfg.speed, phase: idx * 1.4 };
+          scene.add(mesh);
+          shards.push(mesh);
+        });
+
+        // Depth Particle Field
+        const particleCount = window.innerWidth < 640 ? 220 : 420;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const palette = [
+          new THREE.Color(0xff1e56),
+          new THREE.Color(0x8b5cf6),
+          new THREE.Color(0x06b6d4),
+          new THREE.Color(0xe2e8f0)
+        ];
+
+        for (let i = 0; i < particleCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 46;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 34;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 30 - 6;
+          const c = palette[i % palette.length];
+          colors[i * 3] = c.r;
+          colors[i * 3 + 1] = c.g;
+          colors[i * 3 + 2] = c.b;
+        }
+
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const pMat = new THREE.PointsMaterial({
+          size: window.innerWidth < 640 ? 0.14 : 0.11,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.72
+        });
+
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        // Smooth pointer / touch parallax
+        let targetX = 0;
+        let targetY = 0;
+        window.addEventListener('pointermove', (e) => {
+          targetX = (e.clientX / window.innerWidth - 0.5) * 2.2;
+          targetY = (e.clientY / window.innerHeight - 0.5) * 1.8;
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let clock = 0;
+        function animate3D() {
+          requestAnimationFrame(animate3D);
+          clock += 0.01;
+
+          camera.position.x += (targetX - camera.position.x) * 0.035;
+          camera.position.y += (-targetY - camera.position.y) * 0.035;
+          camera.lookAt(0, 0, -4);
+
+          shards.forEach((m) => {
+            m.rotation.x += m.userData.speed;
+            m.rotation.y += m.userData.speed * 1.3;
+            m.position.y = m.userData.baseY + Math.sin(clock + m.userData.phase) * 0.75;
+          });
+
+          particles.rotation.y += 0.0007;
+          particles.rotation.x += 0.0003;
+
+          renderer.render(scene, camera);
+        }
+        animate3D();
+      } catch (webglErr) {
+        // Graceful 2D Canvas Particle & Shard Fallback
+        init2DBackgroundFallback(canvas);
+      }
+    }
+
+    function init2DBackgroundFallback(canvas) {
+      try {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        let w = 0;
+        let h = 0;
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const colors = ['#ff1e56', '#8b5cf6', '#06b6d4', '#e2e8f0'];
+        const dots = Array.from({ length: 65 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          c: colors[i % colors.length]
+        }));
+
+        function loop() {
+          requestAnimationFrame(loop);
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < dots.length; i++) {
+            const d = dots[i];
+            d.x = (d.x + d.vx + w) % w;
+            d.y = (d.y + d.vy + h) % h;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = d.c;
+            ctx.globalAlpha = 0.55;
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        loop();
+      } catch (e) {
+        // Silent fail if canvas context is blocked
+      }
+    }
+
+    /* =========================================================================
+       6. PROCEDURAL HIGH-RES DEMO WALLPAPER ENGINE (9:19.5 Offscreen Canvas)
+       -------------------------------------------------------------------------
+       Generates 8 distinct luxury 3D/cyberpunk/abstract artworks into Blob URLs
+       so zero external image links break and HD downloads work natively.
+    ========================================================================= */
+    function canvasToBlobUrl(canvas) {
+      return new Promise((resolve) => {
+        try {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve(URL.createObjectURL(blob));
+            } else {
+              resolve('https://placehold.co/720x1560/0b0b18/a78bfa?text=AI+Wallpapers+Hub');
+            }
+          }, 'image/png', 0.94);
+        } catch (err) {
+          resolve('https://placehold.co/720x1560/0b0b18/a78bfa?text=AI+Wallpapers+Hub');
+        }
+      });
+    }
+
+    function drawStarfield(ctx, W, H, count, seedStart) {
+      let s = seedStart;
+      const rand = () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+      for (let i = 0; i < count; i++) {
+        const x = rand() * W;
+        const y = rand() * H;
+        const r = rand() * 2.1 + 0.4;
+        ctx.fillStyle = rand() > 0.7 ? '#38bdf8' : (rand() > 0.5 ? '#f472b6' : '#ffffff');
+        ctx.globalAlpha = rand() * 0.75 + 0.15;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    async function buildProceduralDemoGallery() {
+      if (state.demoCache) return state.demoCache;
+
+      const W = 720;
+      const H = 1560; // Exact 9:19.5 Smartphone Aspect Ratio
+
+      const recipes = [
+        {
+          id: 'demo-obsidian-prism',
+          name: 'Obsidian Prism 01',
+          category: 'Dark Luxury',
+          createdTime: '2026-11-26T18:00:00Z',
+          size: 3840000,
+          draw(ctx) {
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#04040a');
+            bg.addColorStop(0.5, '#120822');
+            bg.addColorStop(1, '#05050d');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Volumetric crimson & cyan glow beams
+            const glow1 = ctx.createRadialGradient(W * 0.25, H * 0.3, 20, W * 0.25, H * 0.3, 460);
+            glow1.addColorStop(0, 'rgba(255,30,86,0.55)');
+            glow1.addColorStop(1, 'rgba(255,30,86,0)');
+            ctx.fillStyle = glow1;
+            ctx.fillRect(0, 0, W, H);
+
+            const glow2 = ctx.createRadialGradient(W * 0.78, H * 0.68, 20, W * 0.78, H * 0.68, 480);
+            glow2.addColorStop(0, 'rgba(6,182,212,0.5)');
+            glow2.addColorStop(1, 'rgba(6,182,212,0)');
+            ctx.fillStyle = glow2;
+            ctx.fillRect(0, 0, W, H);
+
+            drawStarfield(ctx, W, H, 120, 101);
+
+            // Central 3D Faceted Obsidian Diamond
+            ctx.save();
+            ctx.translate(W / 2, H * 0.48);
+            const facets = [
+              { pts: [[0, -340], [210, -40], [0, 70]], c1: '#1e1b4b', c2: '#ff1e56' },
+              { pts: [[0, -340], [-210, -40], [0, 70]], c1: '#0f172a', c2: '#8b5cf6' },
+              { pts: [[0, 350], [210, -40], [0, 70]], c1: '#020617', c2: '#06b6d4' },
+              { pts: [[0, 350], [-210, -40], [0, 70]], c1: '#090915', c2: '#4c1d95' }
+            ];
+            facets.forEach((f) => {
+              const g = ctx.createLinearGradient(f.pts[0][0], f.pts[0][1], f.pts[1][0], f.pts[1][1]);
+              g.addColorStop(0, f.c1);
+              g.addColorStop(1, f.c2);
+              ctx.beginPath();
+              ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+              ctx.lineTo(f.pts[1][0], f.pts[1][1]);
+              ctx.lineTo(f.pts[2][0], f.pts[2][1]);
+              ctx.closePath();
+              ctx.fillStyle = g;
+              ctx.globalAlpha = 0.88;
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            });
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          }
+        },
+        {
+          id: 'demo-cyber-katana',
+          name: 'Cyber Katana Pulse',
+          category: 'Neon 3D',
+          createdTime: '2026-11-25T16:30:00Z',
+          size: 4120000,
+          draw(ctx) {
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, '#070214');
+            sky.addColorStop(0.52, '#24083e');
+            sky.addColorStop(0.62, '#5c0b49');
+            sky.addColorStop(1, '#04040a');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+            drawStarfield(ctx, W, H * 0.58, 110, 202);
+
+            // Retrowave Neon Sun
+            const sunY = H * 0.44;
+            const sunG = ctx.createLinearGradient(0, sunY - 190, 0, sunY + 190);
+            sunG.addColorStop(0, '#fde047');
+            sunG.addColorStop(0.45, '#ff1e56');
+            sunG.addColorStop(1, '#7c3aed');
+            ctx.save();
+            ctx.shadowColor = '#ff1e56';
+            ctx.shadowBlur = 70;
+            ctx.beginPath();
+            ctx.arc(W / 2, sunY, 185, 0, Math.PI * 2);
+            ctx.fillStyle = sunG;
+            ctx.fill();
+            ctx.restore();
+
+            // Sun Horizontal Scanline Cuts
+            ctx.fillStyle = '#1d0632';
+            for (let i = 0; i < 7; i++) {
+              const y = sunY + 25 + i * 24;
+              ctx.fillRect(W / 2 - 200, y, 400, 4 + i * 1.4);
+            }
+
+            // Neon Perspective Grid Floor
+            const horizon = H * 0.6;
+            ctx.fillStyle = '#060312';
+            ctx.fillRect(0, horizon, W, H - horizon);
+
+            ctx.strokeStyle = 'rgba(6,182,212,0.55)';
+            ctx.lineWidth = 2;
+            for (let i = -8; i <= 8; i++) {
+              ctx.beginPath();
+              ctx.moveTo(W / 2 + i * 26, horizon);
+              ctx.lineTo(W / 2 + i * 220, H);
+              ctx.stroke();
+            }
+            for (let row = 0; row < 14; row++) {
+              const t = Math.pow(row / 13, 2.2);
+              const y = horizon + t * (H - horizon);
+              ctx.strokeStyle = `rgba(255,30,86,${0.25 + t * 0.6})`;
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(W, y);
+              ctx.stroke();
+            }
+
+            // Diagonal Neon Katana Slash
+            ctx.save();
+            ctx.strokeStyle = '#ffffff';
+            ctx.shadowColor = '#06b6d4';
+            ctx.shadowBlur = 35;
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(90, H * 0.72);
+            ctx.lineTo(W - 85, H * 0.24);
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+        {
+          id: 'demo-quantum-nebula',
+          name: 'Quantum Nebula Void',
+          category: 'Abstract',
+          createdTime: '2026-11-24T14:20:00Z',
+          size: 3650000,
+          draw(ctx) {
+            ctx.fillStyle = '#03040a';
+            ctx.fillRect(0, 0, W, H);
+            drawStarfield(ctx, W, H, 180, 303);
+
+            // Swirling Aurora Ribbons
+            const ribbons = [
+              { color: 'rgba(139,92,246,0.34)', offset: -120, amp: 140 },
+              { color: 'rgba(6,182,212,0.30)', offset: 0, amp: 165 },
+              { color: 'rgba(255,30,86,0.28)', offset: 110, amp: 130 }
+            ];
+            ribbons.forEach((r, idx) => {
+              for (let k = 0; k < 18; k++) {
+                ctx.beginPath();
+                for (let y = 0; y <= H; y += 24) {
+                  const x = W / 2 + r.offset + Math.sin(y * 0.0045 + k * 0.16 + idx) * r.amp + Math.cos(y * 0.009) * 55;
+                  if (y === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = r.color;
+                ctx.lineWidth = 16;
+                ctx.stroke();
+              }
+            });
+
+            // Glowing Event Horizon Ring
+            ctx.save();
+            ctx.translate(W / 2, H * 0.48);
+            const halo = ctx.createRadialGradient(0, 0, 95, 0, 0, 260);
+            halo.addColorStop(0, '#000000');
+            halo.addColorStop(0.42, 'rgba(6,182,212,0.85)');
+            halo.addColorStop(0.58, 'rgba(139,92,246,0.45)');
+            halo.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, 0, 260, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#020206';
+            ctx.beginPath();
+            ctx.arc(0, 0, 102, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+        {
+          id: 'demo-crimson-eclipse',
+          name: 'Crimson Ronin Eclipse',
+          category: 'Dark Luxury',
+          createdTime: '2026-11-23T11:15:00Z',
+          size: 3920000,
+          draw(ctx) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#090207');
+            bg.addColorStop(0.45, '#2b0614');
+            bg.addColorStop(0.72, '#0e040c');
+            bg.addColorStop(1, '#040408');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+            drawStarfield(ctx, W, H * 0.65, 95, 404);
+
+            // Blood Moon Eclipse
+            const mx = W / 2;
+            const my = H * 0.36;
+            const corona = ctx.createRadialGradient(mx, my, 125, mx, my, 330);
+            corona.addColorStop(0, 'rgba(255,30,86,0.95)');
+            corona.addColorStop(0.35, 'rgba(225,29,72,0.35)');
+            corona.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = corona;
+            ctx.beginPath();
+            ctx.arc(mx, my, 330, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#070208';
+            ctx.beginPath();
+            ctx.arc(mx, my, 134, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ff4d79';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Layered Misty Mountain Silhouettes
+            const drawRidge = (baseY, amp, color, seed) => {
+              ctx.beginPath();
+              ctx.moveTo(0, H);
+              for (let x = 0; x <= W; x += 18) {
+                const y = baseY - Math.abs(Math.sin(x * 0.008 + seed)) * amp - Math.cos(x * 0.02 + seed) * (amp * 0.3);
+                ctx.lineTo(x, y);
+              }
+              ctx.lineTo(W, H);
+              ctx.closePath();
+              ctx.fillStyle = color;
+              ctx.fill();
+            };
+            drawRidge(H * 0.72, 135, '#190612', 1.2);
+            drawRidge(H * 0.80, 110, '#0e040a', 2.8);
+            drawRidge(H * 0.88, 90, '#050205', 4.1);
+
+            // Glowing Floating Crimson Embers
+            for (let i = 0; i < 45; i++) {
+              const ex = (i * 97) % W;
+              const ey = H * 0.48 + ((i * 151) % (H * 0.48));
+              ctx.save();
+              ctx.translate(ex, ey);
+              ctx.rotate(i * 0.4);
+              ctx.fillStyle = i % 2 === 0 ? '#ff1e56' : '#fda4af';
+              ctx.shadowColor = '#ff1e56';
+              ctx.shadowBlur = 12;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        },
+        {
+          id: 'demo-liquid-chrome',
+          name: 'Liquid Chrome Fluid',
+          category: 'Abstract',
+          createdTime: '2026-11-22T09:00:00Z',
+          size: 4280000,
+          draw(ctx) {
+            ctx.fillStyle = '#060711';
+            ctx.fillRect(0, 0, W, H);
+
+            // Metallic Silk Waves
+            for (let layer = 0; layer < 26; layer++) {
+              const ratio = layer / 25;
+              const yBase = H * (0.12 + ratio * 0.82);
+              const grad = ctx.createLinearGradient(0, yBase - 110, W, yBase + 110);
+              grad.addColorStop(0, '#0f172a');
+              grad.addColorStop(0.28, layer % 3 === 0 ? '#38bdf8' : '#94a3b8');
+              grad.addColorStop(0.5, '#ffffff');
+              grad.addColorStop(0.72, layer % 2 === 0 ? '#8b5cf6' : '#ec4899');
+              grad.addColorStop(1, '#090915');
+
+              ctx.beginPath();
+              ctx.moveTo(0, H);
+              for (let x = 0; x <= W; x += 16) {
+                const wave = Math.sin(x * 0.008 + layer * 0.45) * 72 + Math.cos(x * 0.015 - layer * 0.3) * 32;
+                ctx.lineTo(x, yBase + wave);
+              }
+              ctx.lineTo(W, H);
+              ctx.closePath();
+              ctx.fillStyle = grad;
+              ctx.globalAlpha = 0.24;
+              ctx.fill();
+
+              ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+        },
+        {
+          id: 'demo-aether-cube',
+          name: 'Aether Cube Matrix',
+          category: 'Neon 3D',
+          createdTime: '2026-11-21T20:10:00Z',
+          size: 3790000,
+          draw(ctx) {
+            const bg = ctx.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, H * 0.72);
+            bg.addColorStop(0, '#13103a');
+            bg.addColorStop(0.55, '#070818');
+            bg.addColorStop(1, '#030308');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+            drawStarfield(ctx, W, H, 100, 606);
+
+            // Helper to draw glowing isometric 3D cube
+            const drawIsoCube = (cx, cy, size, strokeColor, fillTop, fillLeft, fillRight) => {
+              const dx = size * 0.866;
+              const dy = size * 0.5;
+              ctx.save();
+              ctx.shadowColor = strokeColor;
+              ctx.shadowBlur = 24;
+
+              // Top
+              ctx.beginPath();
+              ctx.moveTo(cx, cy - size);
+              ctx.lineTo(cx + dx, cy - dy);
+              ctx.lineTo(cx, cy);
+              ctx.lineTo(cx - dx, cy - dy);
+              ctx.closePath();
+              ctx.fillStyle = fillTop;
+              ctx.fill();
+              ctx.strokeStyle = strokeColor;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              // Left
+              ctx.beginPath();
+              ctx.moveTo(cx - dx, cy - dy);
+              ctx.lineTo(cx, cy);
+              ctx.lineTo(cx, cy + size);
+              ctx.lineTo(cx - dx, cy + dy);
+              ctx.closePath();
+              ctx.fillStyle = fillLeft;
+              ctx.fill();
+              ctx.stroke();
+
+              // Right
+              ctx.beginPath();
+              ctx.moveTo(cx + dx, cy - dy);
+              ctx.lineTo(cx, cy);
+              ctx.lineTo(cx, cy + size);
+              ctx.lineTo(cx + dx, cy + dy);
+              ctx.closePath();
+              ctx.fillStyle = fillRight;
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            };
+
+            drawIsoCube(W * 0.25, H * 0.30, 75, '#06b6d4', 'rgba(6,182,212,0.28)', 'rgba(15,23,42,0.75)', 'rgba(30,41,59,0.75)');
+            drawIsoCube(W * 0.77, H * 0.65, 82, '#ff1e56', 'rgba(255,30,86,0.28)', 'rgba(15,23,42,0.75)', 'rgba(30,41,59,0.75)');
+            drawIsoCube(W * 0.50, H * 0.48, 165, '#a78bfa', 'rgba(139,92,246,0.35)', 'rgba(12,10,30,0.88)', 'rgba(30,20,68,0.88)');
+            drawIsoCube(W * 0.50, H * 0.48, 72, '#38bdf8', 'rgba(255,255,255,0.4)', 'rgba(6,182,212,0.35)', 'rgba(139,92,246,0.45)');
+          }
+        },
+        {
+          id: 'demo-gold-noir',
+          name: 'Gold Noir Marble',
+          category: 'Dark Luxury',
+          createdTime: '2026-11-20T15:40:00Z',
+          size: 3560000,
+          draw(ctx) {
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#080706');
+            bg.addColorStop(0.5, '#14110d');
+            bg.addColorStop(1, '#050506');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Subtle smoky obsidian cloud patches
+            for (let i = 0; i < 6; i++) {
+              const g = ctx.createRadialGradient((i * 190) % W, (i * 310) % H, 20, (i * 190) % W, (i * 310) % H, 360);
+              g.addColorStop(0, 'rgba(217,119,6,0.12)');
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.fillRect(0, 0, W, H);
+            }
+
+            // Molten 24K Gold Marble Veins
+            for (let v = 0; v < 9; v++) {
+              ctx.save();
+              ctx.beginPath();
+              let x = (v * 110) - 80;
+              ctx.moveTo(x, 0);
+              for (let y = 0; y <= H; y += 30) {
+                x += Math.sin(y * 0.011 + v * 1.3) * 18 + Math.cos(y * 0.025 + v) * 9;
+                ctx.lineTo(x, y);
+              }
+              const gold = ctx.createLinearGradient(0, 0, W, H);
+              gold.addColorStop(0, '#78350f');
+              gold.addColorStop(0.4, '#fbbf24');
+              gold.addColorStop(0.6, '#fef08a');
+              gold.addColorStop(1, '#b45309');
+              ctx.strokeStyle = gold;
+              ctx.shadowColor = '#f59e0b';
+              ctx.shadowBlur = 14;
+              ctx.lineWidth = v % 3 === 0 ? 4.2 : 1.6;
+              ctx.globalAlpha = v % 3 === 0 ? 0.88 : 0.45;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Art-Deco Luxury Center Ring
+            ctx.save();
+            ctx.translate(W / 2, H * 0.47);
+            ctx.strokeStyle = 'rgba(251,191,36,0.65)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 175, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(254,240,138,0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 205, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+        {
+          id: 'demo-hyperion-portal',
+          name: 'Hyperion Portal 8K',
+          category: 'Neon 3D',
+          createdTime: '2026-11-19T12:00:00Z',
+          size: 4050000,
+          draw(ctx) {
+            ctx.fillStyle = '#04030c';
+            ctx.fillRect(0, 0, W, H);
+            drawStarfield(ctx, W, H, 140, 808);
+
+            // Concentric Luminous Portal Rings
+            ctx.save();
+            ctx.translate(W / 2, H * 0.49);
+            for (let i = 20; i >= 1; i--) {
+              const r = i * 24;
+              const hue = (i * 14 + 190) % 360;
+              ctx.save();
+              ctx.rotate(i * 0.14);
+              ctx.scale(1, 1.28);
+              ctx.beginPath();
+              ctx.arc(0, 0, r, 0, Math.PI * 2);
+              ctx.strokeStyle = `hsla(${hue}, 92%, 62%, ${0.14 + (21 - i) * 0.035})`;
+              ctx.shadowColor = `hsla(${hue}, 95%, 60%, 0.7)`;
+              ctx.shadowBlur = 18;
+              ctx.lineWidth = i < 6 ? 4 : 2.2;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Bright Singularity Core
+            const core = ctx.createRadialGradient(0, 0, 4, 0, 0, 125);
+            core.addColorStop(0, '#ffffff');
+            core.addColorStop(0.25, '#38bdf8');
+            core.addColorStop(0.6, 'rgba(255,30,86,0.45)');
+            core.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = core;
+            ctx.beginPath();
+            ctx.arc(0, 0, 125, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      ];
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = W;
+      offscreen.height = H;
+      const ctx = offscreen.getContext('2d');
+
+      const results = [];
+      for (const item of recipes) {
+        ctx.clearRect(0, 0, W, H);
+        item.draw(ctx);
+        const blobUrl = await canvasToBlobUrl(offscreen);
+        results.push({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          thumbUrl: blobUrl,
+          hdUrl: blobUrl,
+          downloadUrl: blobUrl,
+          fallbackUrl: `https://placehold.co/720x1560/0b0b18/a78bfa?text=${encodeURIComponent(item.name)}`,
+          size: item.size,
+          createdTime: item.createdTime,
+          isDemo: true
+        });
+      }
+
+      state.demoCache = results;
+      return results;
+    }
+
+    /* =========================================================================
+       7. GOOGLE DRIVE DATA FETCHING (Apps Script & Drive API v3)
+    ========================================================================= */
+    function mapDriveFilesToWallpapers(files) {
+      return files
+        .filter((f) => f && f.id && (!f.mimeType || f.mimeType.indexOf('image/') === 0))
+        .map((f) => {
+          const title = cleanDisplayTitle(f.name);
+          return {
+            id: f.id,
+            name: title,
+            rawName: f.name || `${f.id}.jpg`,
+            category: inferCategory(f.name),
+            thumbUrl: `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1200`,
+            altThumbUrl: `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w1200`,
+            hdUrl: `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w3000`,
+            altHdUrl: `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w2400`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${encodeURIComponent(f.id)}`,
+            fallbackUrl: `https://placehold.co/720x1280/0c0c1a/a78bfa?text=${encodeURIComponent(title)}`,
+            size: f.size || 0,
+            createdTime: f.createdTime || new Date().toISOString(),
+            isDemo: false
+          };
+        });
+    }
+
+    async function fetchFromAppsScript(appsScriptUrl, folderId) {
+      let url = (appsScriptUrl || '').trim();
+      if (!url) throw new Error('Apps Script Web App URL is empty.');
+
+      const cleanFolderId = extractDriveFolderId(folderId);
+      if (cleanFolderId) {
+        const sep = url.includes('?') ? '&' : '?';
+        url = `${url}${sep}folderId=${encodeURIComponent(cleanFolderId)}`;
+      }
+
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: Make sure your Apps Script deployment has "Who has access" set to "Anyone".`);
+      }
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Google Apps Script returned HTML instead of JSON. Please check that Web App access is set to "Anyone" and you copied the /exec URL.');
+      }
+
+      if (data && data.error) {
+        throw new Error(`Apps Script Error: ${data.error}. Verify your Folder ID and ensure folder sharing is "Anyone with the link".`);
+      }
+
+      const list = Array.isArray(data) ? data : (Array.isArray(data.files) ? data.files : []);
+      if (list.length === 0) {
+        throw new Error('Connected successfully, but no image files were found in this Google Drive folder.');
+      }
+
+      return mapDriveFilesToWallpapers(list);
+    }
+
+    async function fetchFromDriveApi(folderId, apiKey) {
+      const cleanFolderId = extractDriveFolderId(folderId);
+      const cleanKey = (apiKey || '').trim();
+      if (!cleanFolderId || !cleanKey) {
+        throw new Error('Both Google Drive Folder ID and API Key are required for Drive API v3 mode.');
+      }
+
+      const q = encodeURIComponent(`'${cleanFolderId}' in parents and mimeType contains 'image/' and trashed = false`);
+      const fields = encodeURIComponent('files(id,name,mimeType,size,createdTime)');
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=createdTime desc&pageSize=100&key=${encodeURIComponent(cleanKey)}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        const msg = data && data.error && data.error.message ? data.error.message : `HTTP ${res.status}`;
+        throw new Error(`Drive API Error: ${msg}. Ensure Google Drive API is enabled and folder is shared as "Anyone with the link".`);
+      }
+
+      const files = Array.isArray(data.files) ? data.files : [];
+      if (files.length === 0) {
+        throw new Error('No images found in this Drive folder. Make sure it contains images and is shared as "Anyone with the link".');
+      }
+
+      return mapDriveFilesToWallpapers(files);
+    }
+
+    /* =========================================================================
+       8. LOAD CONFIG, FAVORITES & GALLERY ORCHESTRATION
+    ========================================================================= */
+    function loadSavedState() {
+      // Load favorites
+      try {
+        const rawFavs = localStorage.getItem(STORAGE_KEYS.FAVS);
+        if (rawFavs) {
+          const parsed = JSON.parse(rawFavs);
+          if (Array.isArray(parsed)) {
+            state.favorites = new Set(parsed);
+          }
+        }
+      } catch (e) { /* Ignore storage issues */ }
+
+      // Load config: localStorage overrides GITHUB_CONFIG only if user explicitly configured it locally
+      try {
+        const rawCfg = localStorage.getItem(STORAGE_KEYS.CONFIG);
+        if (rawCfg) {
+          const parsed = JSON.parse(rawCfg);
+          if (parsed && typeof parsed === 'object') {
+            state.config = { ...GITHUB_CONFIG, ...parsed };
+            return;
+          }
+        }
+      } catch (e) { /* Ignore storage issues */ }
+
+      state.config = { ...GITHUB_CONFIG };
+    }
+
+    function saveConfigToStorage(cfg) {
+      state.config = { ...cfg };
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+      } catch (e) { /* Ignore storage quota errors */ }
+    }
+
+    function saveFavoritesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(Array.from(state.favorites)));
+      } catch (e) { /* Ignore */ }
+    }
+
+    function hasLiveConfig(cfg) {
+      if (!cfg) return false;
+      if (cfg.mode === 'apps_script' && (cfg.appsScriptUrl || '').trim()) return true;
+      if (cfg.mode === 'drive_api' && extractDriveFolderId(cfg.folderId) && (cfg.apiKey || '').trim()) return true;
+      return false;
+    }
+
+    function updateStatusUI(isLive, count) {
+      state.isLiveDrive = isLive;
+      if (isLive) {
+        dom.statusBadge.className = 'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/15 border border-emerald-400/35 text-emerald-200';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        dom.statusText.textContent = `Live G-Drive (${count})`;
+
+        dom.mobileStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        dom.mobileStatusText.textContent = `Live G-Drive Connected • ${count} Wallpapers`;
+        dom.sourceMeta.textContent = 'Synced Live from Google Drive';
+      } else {
+        dom.statusBadge.className = 'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-violet-500/15 border border-violet-400/30 text-violet-200';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-violet-400 animate-pulse';
+        dom.statusText.textContent = 'Demo Gallery';
+
+        dom.mobileStatusDot.className = 'w-2 h-2 rounded-full bg-violet-400 animate-pulse';
+        dom.mobileStatusText.textContent = 'Interactive 3D Gallery • Demo Collection';
+        dom.sourceMeta.textContent = '9:19.5 Procedural 3D Collection';
+      }
+    }
+
+    async function loadGallery(isManualRefresh = false) {
+      dom.loadingGrid.classList.remove('hidden');
+      dom.galleryGrid.classList.add('hidden');
+      dom.emptyState.classList.add('hidden');
+      dom.refreshIcon.classList.add('animate-spin');
+      hideBanner();
+
+      try {
+        if (hasLiveConfig(state.config)) {
+          let driveItems = [];
+          if (state.config.mode === 'apps_script') {
+            driveItems = await fetchFromAppsScript(state.config.appsScriptUrl, state.config.folderId);
+          } else {
+            driveItems = await fetchFromDriveApi(state.config.folderId, state.config.apiKey);
+          }
+          state.allWallpapers = driveItems;
+          updateStatusUI(true, driveItems.length);
+          if (isManualRefresh) showToast(`Synced ${driveItems.length} wallpapers from Google Drive!`, 'success');
+        } else {
+          const demoItems = await buildProceduralDemoGallery();
+          state.allWallpapers = demoItems;
+          updateStatusUI(false, demoItems.length);
+          if (isManualRefresh) showToast('Demo gallery refreshed.', 'info');
+        }
+      } catch (err) {
+        // Fallback smoothly to demo gallery while explaining the exact fix
+        showBanner('Google Drive Sync Failed — Showing Demo Gallery', err.message || 'Check folder sharing ("Anyone with the link") and Apps Script access ("Anyone").');
+        const demoItems = await buildProceduralDemoGallery();
+        state.allWallpapers = demoItems;
+        updateStatusUI(false, demoItems.length);
+      } finally {
+        dom.loadingGrid.classList.add('hidden');
+        dom.refreshIcon.classList.remove('animate-spin');
+        applyFiltersAndRender();
+        checkUrlDeepLink();
+      }
+    }
+
+    /* =========================================================================
+       9. FILTERING, SORTING & 3D TILT CARD RENDERING
+    ========================================================================= */
+    function applyFiltersAndRender() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let items = state.allWallpapers.filter((w) => {
+        if (q) {
+          const hay = `${w.name} ${w.category} ${w.rawName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Sort
+      items = items.slice().sort((a, b) => {
+        if (state.sortMode === 'name-asc') return a.name.localeCompare(b.name);
+        if (state.sortMode === 'name-desc') return b.name.localeCompare(a.name);
+        return new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime();
+      });
+
+      state.filteredWallpapers = items;
+      dom.resultsCount.textContent = `Showing ${items.length} of ${state.allWallpapers.length} wallpapers`;
+
+      if (items.length === 0) {
+        dom.galleryGrid.classList.add('hidden');
+        dom.emptyState.classList.remove('hidden');
+        dom.emptyStateMsg.textContent = 'No wallpapers match your search. Try clearing the search field.';
+        return;
+      }
+
+      dom.emptyState.classList.add('hidden');
+      dom.galleryGrid.classList.remove('hidden');
+      renderCards(items);
+    }
+
+    function attach3DTilt(card) {
+      // Only attach mousemove 3D tilt on devices that support fine hover pointers
+      if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const px = (x / rect.width) - 0.5;
+        const py = (y / rect.height) - 0.5;
+
+        const rotateY = px * 15;
+        const rotateX = -py * 15;
+
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`;
+        card.style.setProperty('--glare-x', `${(x / rect.width) * 100}%`);
+        card.style.setProperty('--glare-y', `${(y / rect.height) * 100}%`);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    }
+
+    function renderCards(items) {
+      dom.galleryGrid.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+
+      items.forEach((wall, idx) => {
+        const isFav = state.favorites.has(wall.id);
+
+        const stage = document.createElement('div');
+        stage.className = 'tilt-stage';
+
+        const card = document.createElement('article');
+        card.className = 'wall-card group relative aspect-[9/16] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0c0c18] border border-white/10 cursor-pointer shadow-xl';
+
+        // Image with graceful multi-stage fallback (Drive thumbnail -> lh3 -> placehold.co)
+        const img = document.createElement('img');
+        img.src = wall.thumbUrl;
+        img.alt = wall.name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.className = 'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105';
+        img.dataset.attempt = '0';
+        img.onerror = function () {
+          const attempt = Number(this.dataset.attempt || '0');
+          if (attempt === 0 && wall.altThumbUrl) {
+            this.dataset.attempt = '1';
+            this.src = wall.altThumbUrl;
+          } else if (attempt < 2) {
+            this.dataset.attempt = '2';
+            this.src = wall.fallbackUrl;
+          }
+        };
+
+        // Specular Glare Layer
+        const glare = document.createElement('div');
+        glare.className = 'card-glare';
+
+        // Top Bar (Category Badge + Favorite Button)
+        const topOverlay = document.createElement('div');
+        topOverlay.className = 'absolute top-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-2';
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.setAttribute('aria-label', 'Toggle Favorite');
+        favBtn.className = `p-2 rounded-full backdrop-blur-md border transition-all active:scale-90 ${
+          isFav
+            ? 'bg-[#ff1e56]/85 border-rose-300/50 text-white shadow-lg shadow-rose-500/40'
+            : 'bg-black/50 border-white/15 text-white/80 hover:bg-black/75 hover:text-white'
+        }`;
+        favBtn.innerHTML = `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>`;
+        favBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(wall.id);
+        });
+
+        topOverlay.appendChild(favBtn);
+
+        // Bottom Info Gradient Overlay
+        const bottomOverlay = document.createElement('div');
+        bottomOverlay.className = 'absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4 bg-gradient-to-t from-black/90 via-black/45 to-transparent';
+        bottomOverlay.innerHTML = `
+          <h3 class="text-xs sm:text-sm font-bold text-white truncate drop-shadow">${escapeHtml(wall.name)}</h3>
+          <div class="flex items-center justify-between mt-1 text-[10px] sm:text-[11px] text-slate-300/90">
+            <span>${formatFileSize(wall.size)}</span>
+            <span class="text-cyan-300 font-medium opacity-90 group-hover:opacity-100">Preview →</span>
+          </div>
+        `;
+
+        card.appendChild(img);
+        card.appendChild(glare);
+        card.appendChild(topOverlay);
+        card.appendChild(bottomOverlay);
+
+        card.addEventListener('click', () => openLightbox(idx));
+        attach3DTilt(card);
+
+        stage.appendChild(card);
+        fragment.appendChild(stage);
+      });
+
+      dom.galleryGrid.appendChild(fragment);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleFavorite(id) {
+      if (state.favorites.has(id)) {
+        state.favorites.delete(id);
+        showToast('Removed from Favorites', 'info');
+      } else {
+        state.favorites.add(id);
+        showToast('Added to Favorites', 'success');
+      }
+      saveFavoritesToStorage();
+      applyFiltersAndRender();
+      if (state.lightboxIndex >= 0) updateLightboxFavoriteBtn();
+    }
+
+    /* =========================================================================
+       10. INTERACTIVE LIGHTBOX & LIVE IST PHONE LOCKSCREEN PREVIEW
+    ========================================================================= */
+    function updateISTClock() {
+      try {
+        const now = new Date();
+        const timeStr = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(now);
+
+        const dateStr = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        }).format(now);
+
+        dom.phoneIstTime.textContent = timeStr;
+        dom.phoneStatusTime.textContent = timeStr;
+        dom.phoneIstDate.textContent = dateStr;
+      } catch (e) {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        dom.phoneIstTime.textContent = `${hh}:${mm}`;
+        dom.phoneStatusTime.textContent = `${hh}:${mm}`;
+      }
+    }
+
+    function setLightboxView(mode) {
+      state.lightboxView = mode;
+      if (mode === 'phone') {
+        dom.lbArtWrapper.classList.add('hidden');
+        dom.lbPhoneWrapper.classList.remove('hidden');
+        dom.btnViewPhone.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow';
+        dom.btnViewArt.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        updateISTClock();
+      } else {
+        dom.lbPhoneWrapper.classList.add('hidden');
+        dom.lbArtWrapper.classList.remove('hidden');
+        dom.btnViewArt.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow';
+        dom.btnViewPhone.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+      }
+    }
+
+    function updateLightboxFavoriteBtn() {
+      const wall = state.filteredWallpapers[state.lightboxIndex];
+      if (!wall) return;
+      const isFav = state.favorites.has(wall.id);
+      if (isFav) {
+        dom.lbFavIcon.setAttribute('fill', 'currentColor');
+        dom.lbFavIcon.classList.add('text-[#ff1e56]');
+        dom.lbFavText.textContent = 'Favorited';
+      } else {
+        dom.lbFavIcon.setAttribute('fill', 'none');
+        dom.lbFavIcon.classList.remove('text-[#ff1e56]');
+        dom.lbFavText.textContent = 'Favorite';
+      }
+    }
+
+    function renderLightboxItem() {
+      const wall = state.filteredWallpapers[state.lightboxIndex];
+      if (!wall) return;
+
+      dom.lbTitle.textContent = wall.name;
+      dom.lbMeta.textContent = `${formatFileSize(wall.size)} • ${state.lightboxIndex + 1} / ${state.filteredWallpapers.length}`;
+
+      dom.lbImgSpinner.classList.remove('hidden');
+      const setImgWithFallback = (imgEl) => {
+        imgEl.dataset.attempt = '0';
+        imgEl.onload = () => dom.lbImgSpinner.classList.add('hidden');
+        imgEl.onerror = function () {
+          const attempt = Number(this.dataset.attempt || '0');
+          if (attempt === 0 && wall.altHdUrl) {
+            this.dataset.attempt = '1';
+            this.src = wall.altHdUrl;
+          } else if (attempt === 1 && wall.thumbUrl) {
+            this.dataset.attempt = '2';
+            this.src = wall.thumbUrl;
+          } else {
+            dom.lbImgSpinner.classList.add('hidden');
+            this.src = wall.fallbackUrl;
+          }
+        };
+        imgEl.src = wall.hdUrl;
+      };
+
+      setImgWithFallback(dom.lbArtImg);
+      setImgWithFallback(dom.lbPhoneImg);
+      updateLightboxFavoriteBtn();
+    }
+
+    function openLightbox(index) {
+      if (!state.filteredWallpapers.length) return;
+      state.lightboxIndex = (index + state.filteredWallpapers.length) % state.filteredWallpapers.length;
+      dom.lbModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setLightboxView(state.lightboxView);
+      renderLightboxItem();
+
+      updateISTClock();
+      if (state.istClockTimer) clearInterval(state.istClockTimer);
+      state.istClockTimer = setInterval(updateISTClock, 1000);
+    }
+
+    function closeLightbox() {
+      dom.lbModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      state.lightboxIndex = -1;
+      if (state.istClockTimer) {
+        clearInterval(state.istClockTimer);
+        state.istClockTimer = null;
+      }
+    }
+
+    function navigateLightbox(step) {
+      if (state.lightboxIndex < 0 || !state.filteredWallpapers.length) return;
+      state.lightboxIndex = (state.lightboxIndex + step + state.filteredWallpapers.length) % state.filteredWallpapers.length;
+      renderLightboxItem();
+    }
+
+    function triggerWallpaperDownload(wall) {
+      if (!wall) return;
+      try {
+        const a = document.createElement('a');
+        a.href = wall.downloadUrl;
+        const safeName = (wall.name || 'wallpaper').replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (wall.isDemo) {
+          a.download = `${safeName}_AI_Wallpapers_Hub.png`;
+        } else {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Starting HD download...', 'success');
+      } catch (e) {
+        window.open(wall.downloadUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function checkUrlDeepLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const wallId = params.get('wall');
+        if (wallId) {
+          const idx = state.filteredWallpapers.findIndex((w) => w.id === wallId);
+          if (idx >= 0) openLightbox(idx);
+        }
+      } catch (e) { /* Ignore invalid URL params */ }
+    }
+
+    /* =========================================================================
+       11. CONNECT GOOGLE DRIVE MODAL LOGIC
+    ========================================================================= */
+    function switchDriveTab(mode) {
+      state.activeModalTab = mode;
+      if (mode === 'apps_script') {
+        dom.panelAppsScript.classList.remove('hidden');
+        dom.panelDriveApi.classList.add('hidden');
+        dom.tabAppsScript.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow';
+        dom.tabDriveApi.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      } else {
+        dom.panelDriveApi.classList.remove('hidden');
+        dom.panelAppsScript.classList.add('hidden');
+        dom.tabDriveApi.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#ff1e56] to-[#8b5cf6] text-white shadow';
+        dom.tabAppsScript.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      }
+    }
+
+    function openDriveModal() {
+      dom.inputScriptUrl.value = state.config.appsScriptUrl || '';
+      dom.inputScriptFolder.value = state.config.folderId || '';
+      dom.inputApiFolder.value = state.config.folderId || '';
+      dom.inputApiKey.value = state.config.apiKey || '';
+      dom.scriptCodePreview.textContent = CLEAN_APPS_SCRIPT_CODE;
+      switchDriveTab(state.config.mode === 'drive_api' ? 'drive_api' : 'apps_script');
+      dom.driveModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDriveModal() {
+      dom.driveModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function getDraftConfigFromInputs() {
+      const mode = state.activeModalTab;
+      if (mode === 'apps_script') {
+        return {
+          mode: 'apps_script',
+          appsScriptUrl: dom.inputScriptUrl.value.trim(),
+          folderId: extractDriveFolderId(dom.inputScriptFolder.value),
+          apiKey: ''
+        };
+      }
+      return {
+        mode: 'drive_api',
+        appsScriptUrl: '',
+        folderId: extractDriveFolderId(dom.inputApiFolder.value),
+        apiKey: dom.inputApiKey.value.trim()
+      };
+    }
+
+    /* =========================================================================
+       12. EVENT LISTENERS (Click, Keyboard & Mobile Touch Swipe)
+    ========================================================================= */
+    function bindEvents() {
+      // Navbar & Footer
+      dom.btnRefresh.addEventListener('click', () => loadGallery(true));
+      dom.btnOpenDrive.addEventListener('click', openDriveModal);
+      dom.btnFooterConnect.addEventListener('click', openDriveModal);
+      dom.btnDismissAlert.addEventListener('click', hideBanner);
+
+      // Search
+      dom.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        dom.btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        applyFiltersAndRender();
+      });
+
+      dom.btnClearSearch.addEventListener('click', () => {
+        state.searchQuery = '';
+        dom.searchInput.value = '';
+        dom.btnClearSearch.classList.add('hidden');
+        applyFiltersAndRender();
+      });
+
+      // Sort Cycle: Newest -> Name A-Z -> Name Z-A
+      dom.btnSort.addEventListener('click', () => {
+        if (state.sortMode === 'newest') {
+          state.sortMode = 'name-asc';
+          dom.sortLabel.textContent = 'Name A-Z';
+        } else if (state.sortMode === 'name-asc') {
+          state.sortMode = 'name-desc';
+          dom.sortLabel.textContent = 'Name Z-A';
+        } else {
+          state.sortMode = 'newest';
+          dom.sortLabel.textContent = 'Newest';
+        }
+        applyFiltersAndRender();
+      });
+
+      dom.btnResetFilters.addEventListener('click', () => {
+        state.searchQuery = '';
+        dom.searchInput.value = '';
+        dom.btnClearSearch.classList.add('hidden');
+        applyFiltersAndRender();
+      });
+
+      // Lightbox Controls
+      dom.btnCloseLb.addEventListener('click', closeLightbox);
+      dom.btnViewArt.addEventListener('click', () => setLightboxView('art'));
+      dom.btnViewPhone.addEventListener('click', () => setLightboxView('phone'));
+      dom.btnLbPrev.addEventListener('click', () => navigateLightbox(-1));
+      dom.btnLbNext.addEventListener('click', () => navigateLightbox(1));
+
+      dom.btnLbFav.addEventListener('click', () => {
+        const wall = state.filteredWallpapers[state.lightboxIndex];
+        if (wall) toggleFavorite(wall.id);
+      });
+
+      dom.btnLbDownload.addEventListener('click', () => {
+        const wall = state.filteredWallpapers[state.lightboxIndex];
+        triggerWallpaperDownload(wall);
+      });
+
+      dom.btnLbShare.addEventListener('click', () => {
+        const wall = state.filteredWallpapers[state.lightboxIndex];
+        if (!wall) return;
+        let shareUrl = '';
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('wall', wall.id);
+          shareUrl = u.toString();
+        } catch (e) {
+          shareUrl = wall.isDemo ? window.location.href : wall.hdUrl;
+        }
+        copyTextToClipboard(shareUrl, 'Share link copied!');
+      });
+
+      // Touch Swipe Navigation inside Lightbox
+      let touchStartX = 0;
+      let touchStartY = 0;
+      dom.lbStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      dom.lbStage.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          navigateLightbox(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (!dom.driveModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeDriveModal();
+          return;
+        }
+        if (state.lightboxIndex >= 0) {
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowRight') navigateLightbox(1);
+          else if (e.key === 'ArrowLeft') navigateLightbox(-1);
+          else if (e.key.toLowerCase() === 'f') {
+            const wall = state.filteredWallpapers[state.lightboxIndex];
+            if (wall) toggleFavorite(wall.id);
+          }
+        }
+      });
+
+      // Drive Modal Controls
+      dom.btnCloseDrive.addEventListener('click', closeDriveModal);
+      dom.driveModal.addEventListener('click', (e) => {
+        if (e.target === dom.driveModal) closeDriveModal();
+      });
+      dom.tabAppsScript.addEventListener('click', () => switchDriveTab('apps_script'));
+      dom.tabDriveApi.addEventListener('click', () => switchDriveTab('drive_api'));
+
+      dom.btnCopyScript.addEventListener('click', () => {
+        const folderId = extractDriveFolderId(dom.inputScriptFolder.value) || 'PASTE_YOUR_FOLDER_ID_HERE';
+        const personalizedScript = CLEAN_APPS_SCRIPT_CODE.replace('PASTE_YOUR_FOLDER_ID_HERE', folderId);
+        copyTextToClipboard(personalizedScript, 'Clean Apps Script copied! Paste in Code.gs');
+      });
+
+      dom.btnToggleScriptPreview.addEventListener('click', () => {
+        const hidden = dom.scriptCodePreview.classList.toggle('hidden');
+        dom.btnToggleScriptPreview.textContent = hidden ? 'View Code' : 'Hide Code';
+      });
+
+      dom.btnCopyGhConfig.addEventListener('click', () => {
+        const cfg = getDraftConfigFromInputs();
+        const snippet = [
+          'const GITHUB_CONFIG = {',
+          `  mode: '${cfg.mode}',`,
+          `  appsScriptUrl: '${cfg.appsScriptUrl}',`,
+          `  folderId: '${cfg.folderId}',`,
+          `  apiKey: '${cfg.apiKey}'`,
+          '};'
+        ].join('\n');
+        copyTextToClipboard(snippet, 'GITHUB_CONFIG copied! Paste at top of <script> in index.html');
+      });
+
+      dom.btnUseDemo.addEventListener('click', () => {
+        saveConfigToStorage({ mode: 'apps_script', appsScriptUrl: '', folderId: '', apiKey: '' });
+        closeDriveModal();
+        loadGallery(false);
+        showToast('Switched to Built-in 3D Demo Gallery', 'info');
+      });
+
+      dom.btnSaveConnect.addEventListener('click', () => {
+        const cfg = getDraftConfigFromInputs();
+        if (cfg.mode === 'apps_script' && !cfg.appsScriptUrl) {
+          showToast('Please paste your Google Apps Script Web App URL.', 'error');
+          return;
+        }
+        if (cfg.mode === 'drive_api' && (!cfg.folderId || !cfg.apiKey)) {
+          showToast('Please enter both Folder Link/ID and Google API Key.', 'error');
+          return;
+        }
+        saveConfigToStorage(cfg);
+        closeDriveModal();
+        loadGallery(true);
+      });
+    }
+
+    /* =========================================================================
+       13. BOOTSTRAP ON WINDOW LOAD
+    ========================================================================= */
+    window.addEventListener('load', () => {
+      init3DBackground();
+      loadSavedState();
+      bindEvents();
+      loadGallery(false);
+    });
+  </script>
+</body>
+</html>
