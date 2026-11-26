@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05060b" />
+  <title>AI Wallpapers Hub — 3D Ultra-HD Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #05060b;
+      --bg-elevated: rgba(14, 17, 30, 0.72);
+      --glass: rgba(18, 22, 38, 0.58);
+      --glass-strong: rgba(14, 17, 30, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-glow: rgba(0, 240, 255, 0.42);
+      --cyan: #00f0ff;
+      --magenta: #ff1e6e;
+      --violet: #8b5cf6;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3D Canvas Background */
+    #bg-3d {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ambient Glow Orbs */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.32;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .glow-1 { width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle, var(--magenta), transparent 70%); top: -14%; left: -12%; }
+    .glow-2 { width: 48vw; height: 48vw; max-width: 600px; max-height: 600px; background: radial-gradient(circle, var(--cyan), transparent 70%); bottom: -18%; right: -12%; animation-delay: -6s; }
+    .glow-3 { width: 36vw; height: 36vw; max-width: 460px; max-height: 460px; background: radial-gradient(circle, var(--violet), transparent 70%); top: 38%; left: 42%; opacity: 0.22; animation-delay: -11s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(36px, -28px) scale(1.12); }
+    }
+
+    /* Layout Container */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 80px;
+    }
+
+    /* Top Glass Navbar */
+    .navbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(10, 13, 24, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand-cube {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--magenta));
+      display: grid;
+      place-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      color: #05060b;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.88rem, 2.2vw, 1.08rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #ffffff, #a5f3fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .status-pill.live { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .status-pill.live .status-dot { background: #10b981; box-shadow: 0 0 12px #10b981; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), var(--violet) 55%, var(--magenta));
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.42);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 12px 36px rgba(0, 240, 255, 0.5);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 52px 12px 34px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.1rem, 6vw, 4.3rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, #ffffff 10%, #cbd5e1 55%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 12px 35px rgba(0, 240, 255, 0.22));
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 660px;
+      margin: 0 auto 26px;
+    }
+
+    .hero-stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .stat-chip {
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      margin-bottom: 28px;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.24); }
+    .pill.active {
+      color: #05060b;
+      background: linear-gradient(135deg, var(--cyan), #67e8f9);
+      border-color: transparent;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.42);
+    }
+
+    .search-sort {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 300px;
+      min-width: 180px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 18, 0.7);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-box input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .sort-select {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 18, 0.78);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* 3D Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+      perspective: 1400px;
+    }
+
+    .wall-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: rgba(12, 16, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      aspect-ratio: 9 / 15.5;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      will-change: transform;
+    }
+
+    .wall-card.landscape {
+      aspect-ratio: 16 / 10;
+    }
+
+    .wall-card:hover {
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72), 0 0 32px rgba(0, 240, 255, 0.22);
+    }
+
+    .wall-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .wall-card:hover img {
+      transform: scale(1.06);
+    }
+
+    /* Dynamic 3D Specular Glare */
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.26), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: overlay;
+    }
+    .wall-card:hover .card-glare { opacity: 1; }
+
+    .card-top-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .res-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(5, 8, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      color: var(--cyan);
+    }
+
+    .fav-btn {
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(5, 8, 18, 0.68);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .fav-btn:hover { transform: scale(1.12); }
+    .fav-btn.active {
+      background: rgba(255, 30, 110, 0.9);
+      border-color: var(--magenta);
+      box-shadow: 0 0 18px rgba(255, 30, 110, 0.6);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 44px 16px 16px;
+      background: linear-gradient(180deg, transparent, rgba(4, 6, 14, 0.92) 68%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .card-info {
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .card-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .quick-dl {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.16);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .quick-dl:hover {
+      background: var(--cyan);
+      color: #05060b;
+      transform: scale(1.08);
+    }
+
+    /* Loading & Empty States */
+    .state-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--cyan);
+      border-right-color: var(--magenta);
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 5, 12, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open { display: flex; opacity: 1; }
+
+    /* Lightbox Preview Modal */
+    .lightbox-panel {
+      width: 100%;
+      max-width: 1060px;
+      max-height: 94vh;
+      border-radius: 26px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lightbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #fff;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      max-height: 66vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.38), rgba(4, 6, 14, 0.95));
+      overflow: hidden;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      object-fit: contain;
+    }
+
+    /* Live Smartphone Lockscreen Mockup */
+    .phone-frame {
+      display: none;
+      position: relative;
+      height: min(60vh, 540px);
+      aspect-ratio: 9 / 19.5;
+      border-radius: 38px;
+      padding: 9px;
+      background: linear-gradient(145deg, #334155, #0f172a 55%, #1e293b);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 40px rgba(0, 240, 255, 0.18);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .phone-punchhole {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #05060b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 4;
+    }
+
+    .lockscreen-clock {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .lock-time {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .lock-date {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+    }
+
+    .lock-bottom-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      z-index: 3;
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(8, 11, 22, 0.78);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: all 0.2s ease;
+    }
+    .nav-arrow:hover { background: var(--cyan); color: #05060b; }
+    .nav-prev { left: 14px; }
+    .nav-next { right: 14px; }
+
+    .lightbox-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lb-meta h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+    .lb-meta p { font-size: 0.78rem; color: var(--muted); }
+
+    .lb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* G-Drive Connect Modal */
+    .connect-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    .connect-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .connect-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    .connect-header p { font-size: 0.84rem; color: var(--muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 18, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--cyan); }
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .helper-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      margin-bottom: 16px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .helper-box ol { padding-left: 18px; margin-top: 6px; }
+
+    .modal-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 200;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(12, 18, 34, 0.95);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 240, 255, 0.25);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 700px) {
+      .app-shell { padding: 12px 12px 64px; }
+      .navbar { padding: 10px 12px; border-radius: 20px; }
+      .status-pill .status-text { display: none; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .wall-card { border-radius: 16px; }
+      .card-overlay { padding: 28px 10px 10px; }
+      .card-title { font-size: 0.8rem; }
+      .quick-dl { width: 32px; height: 32px; }
+      .nav-arrow { width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-3d"></canvas>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-shell">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <a class="brand" href="#">
+        <div class="brand-cube">AI</div>
+        <div class="brand-text">
+          <span class="brand-title" id="siteTitle">AI WALLPAPERS HUB</span>
+          <span class="brand-sub" id="siteTagline">Ultra-HD 3D Wallpaper Vault</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="status-pill" id="statusPill" title="Connection Status">
+          <span class="status-dot"></span>
+          <span class="status-text" id="statusText">Demo Vault</span>
+        </div>
+        <button class="btn btn-icon" id="refreshBtn" title="Refresh Drive Folder" aria-label="Refresh">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button class="btn btn-primary" id="openConnectBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19.5h7.5L19.5 2H12z"/><path d="M22 19.5L15.75 8.5"/><path d="M5.75 19.5h16.25"/></svg>
+          <span>Connect G-Drive</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-badge">3D Interactive Showcase • Live Google Drive Sync</div>
+      <h1>AI WALLPAPERS HUB</h1>
+      <p>Next-gen dark-mode 3D gallery engineered for crisp mobile &amp; 4K desktop wallpapers. Sync any public Google Drive folder live and preview every drop on a real phone lockscreen.</p>
+      <div class="hero-stats">
+        <div class="stat-chip">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">Wallpapers</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-num" id="statFavs">0</span>
+          <span class="stat-label">Favorites</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-num" id="statSource">DEMO</span>
+          <span class="stat-label">Source</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter & Search Bar -->
+    <section class="controls-bar">
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-filter="all">All Drops</button>
+        <button class="pill" data-filter="mobile">Phone (Portrait)</button>
+        <button class="pill" data-filter="desktop">Desktop (Wide)</button>
+        <button class="pill" data-filter="fav">Favorites</button>
+      </div>
+
+      <div class="search-sort">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Search wallpapers..." />
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="Sort wallpapers">
+          <option value="newest">Newest First</option>
+          <option value="name">Name (A-Z)</option>
+          <option value="size">Largest File</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <main class="gallery-grid" id="galleryGrid"></main>
+
+    <footer>
+      <strong>AI WALLPAPERS HUB</strong> • Hosted on GitHub Pages • Powered by Google Drive Live Sync
+    </footer>
+  </div>
+
+  <!-- Lightbox Preview Modal -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div class="lightbox-panel" role="dialog" aria-modal="true">
+      <div class="lightbox-header">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeArtBtn">Full Art</button>
+          <button class="mode-btn" id="modePhoneBtn">Phone Lockscreen</button>
+        </div>
+        <button class="btn btn-icon" id="closeLightboxBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="lightbox-stage" id="lightboxStage">
+        <button class="nav-arrow nav-prev" id="prevBtn" aria-label="Previous">❮</button>
+        <img class="lightbox-img" id="lightboxImg" alt="Wallpaper Preview" />
+
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-screen">
+            <div class="phone-punchhole"></div>
+            <div class="lockscreen-clock">
+              <div class="lock-time" id="lockTime">12:00</div>
+              <div class="lock-date" id="lockDate">Friday, 27 Nov</div>
+            </div>
+            <img id="phoneImg" alt="Phone Lockscreen Preview" />
+            <div class="lock-bottom-bar"></div>
+          </div>
+        </div>
+
+        <button class="nav-arrow nav-next" id="nextBtn" aria-label="Next">❯</button>
+      </div>
+
+      <div class="lightbox-footer">
+        <div class="lb-meta">
+          <h3 id="lbTitle">Wallpaper</h3>
+          <p id="lbDetails">HD Image</p>
+        </div>
+        <div class="lb-actions">
+          <button class="btn" id="lbFavBtn">♡ Favorite</button>
+          <button class="btn" id="lbShareBtn">Share Link</button>
+          <a class="btn btn-primary" id="lbDownloadBtn" href="#" target="_blank" rel="noopener" download>Download HD</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connect Google Drive Modal -->
+  <div class="modal-backdrop" id="connectModal">
+    <div class="connect-panel" role="dialog" aria-modal="true">
+      <div class="connect-header">
+        <div>
+          <h2>Connect Google Drive</h2>
+          <p>Sync your Drive folder live — zero backend required.</p>
+        </div>
+        <button class="btn btn-icon" id="closeConnectBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="apps_script">Apps Script (No API Key)</button>
+        <button class="tab-btn" data-tab="api_key">Drive API v3 Key</button>
+      </div>
+
+      <!-- Mode 1: Apps Script -->
+      <div id="tabAppsScript">
+        <div class="helper-box">
+          <strong>Fast Setup (2 Minutes):</strong>
+          <ol>
+            <li>Google Drive folder ko <b>Anyone with the link → Viewer</b> share karein.</li>
+            <li><b>script.google.com</b> par <code>Code.gs</code> deploy karein (Execute as: <b>Me</b>, Access: <b>Anyone</b>).</li>
+            <li>Mila hua <code>/exec</code> Web App URL niche paste karke <b>Connect Live</b> dabaye!</li>
+          </ol>
+        </div>
+        <div class="field">
+          <label for="inputAppsScriptUrl">Google Apps Script Web App URL</label>
+          <input type="url" id="inputAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="inputFolderId1">Google Drive Folder Link or ID (Optional override)</label>
+          <input type="text" id="inputFolderId1" placeholder="https://drive.google.com/drive/folders/1AbCdEf..." />
+          <div class="field-hint">Agar aapne <code>Code.gs</code> mein already Folder ID daal diya hai to ise blank bhi chhod sakte hain.</div>
+        </div>
+      </div>
+
+      <!-- Mode 2: API Key -->
+      <div id="tabApiKey" style="display:none;">
+        <div class="field">
+          <label for="inputFolderId2">Google Drive Folder Link or ID</label>
+          <input type="text" id="inputFolderId2" placeholder="https://drive.google.com/drive/folders/1AbCdEf..." />
+        </div>
+        <div class="field">
+          <label for="inputApiKey">Google Cloud Drive API v3 Key</label>
+          <input type="text" id="inputApiKey" placeholder="AIzaSy..." />
+          <div class="field-hint">Google Cloud Console mein Google Drive API enable karke API key generate karein.</div>
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button class="btn btn-primary" id="saveConnectBtn">Save &amp; Connect Live</button>
+        <button class="btn" id="copyScriptBtn">Copy Code.gs</button>
+        <button class="btn" id="copyConfigBtn">Copy config.js</button>
+        <button class="btn" id="resetDemoBtn">Use Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. THREE.JS INTERACTIVE 3D BACKGROUND
+    // =========================================================================
+    (function init3DScene() {
+      if (typeof THREE === "undefined") return;
+      const canvas = document.getElementById("bg-3d");
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 16;
+
+      // Floating 3D neon wireframe crystals
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const palette = [0x00f0ff, 0xff1e6e, 0x8b5cf6, 0x38bdf8];
+      const geos = [
+        new THREE.OctahedronGeometry(1.15, 0),
+        new THREE.IcosahedronGeometry(1.05, 0),
+        new THREE.TetrahedronGeometry(1.1, 0),
+        new THREE.TorusGeometry(0.95, 0.18, 10, 28)
+      ];
+
+      const shards = [];
+      for (let i = 0; i < 16; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: palette[i % palette.length],
+          wireframe: true,
+          transparent: true,
+          opacity: 0.24
+        });
+        const mesh = new THREE.Mesh(geos[i % geos.length], mat);
+        mesh.position.set(
+          (Math.random() - 0.5) * 28,
+          (Math.random() - 0.5) * 18,
+          (Math.random() - 0.5) * 14 - 4
+        );
+        const s = 0.55 + Math.random() * 1.1;
+        mesh.scale.set(s, s, s);
+        mesh.userData = {
+          rx: (Math.random() - 0.5) * 0.008,
+          ry: (Math.random() - 0.5) * 0.009,
+          floatSpeed: 0.4 + Math.random() * 0.8,
+          baseY: mesh.position.y,
+          phase: Math.random() * Math.PI * 2
+        };
+        group.add(mesh);
+        shards.push(mesh);
+      }
+
+      // Starfield depth particles
+      const count = 420;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 44;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 32;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 26 - 6;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xa5f3fc, size: 0.08, transparent: true, opacity: 0.58 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      let targetX = 0, targetY = 0;
+      window.addEventListener("mousemove", (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 2.2;
+        targetY = -(e.clientY / window.innerHeight - 0.5) * 1.6;
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        camera.position.x += (targetX - camera.position.x) * 0.03;
+        camera.position.y += (targetY - camera.position.y) * 0.03;
+        camera.lookAt(0, 0, -2);
+
+        particles.rotation.y = t * 0.018;
+        shards.forEach((m) => {
+          m.rotation.x += m.userData.rx;
+          m.rotation.y += m.userData.ry;
+          m.position.y = m.userData.baseY + Math.sin(t * m.userData.floatSpeed + m.userData.phase) * 0.55;
+        });
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    // =========================================================================
+    // 2. PROCEDURAL ULTRA-CRISP DEMO WALLPAPERS (ZERO BROKEN IMAGES)
+    // =========================================================================
+    function generateDemoArtwork(spec) {
+      const c = document.createElement("canvas");
+      const w = spec.orientation === "desktop" ? 1280 : 720;
+      const h = spec.orientation === "desktop" ? 720 : 1280;
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+
+      // Rich radial/linear backdrop
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      spec.colors.forEach((col, i) => bg.addColorStop(i / (spec.colors.length - 1), col));
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Glowing orbs
+      for (let i = 0; i < 4; i++) {
+        const gx = w * (0.15 + ((spec.seed * (i + 3) * 19) % 70) / 100);
+        const gy = h * (0.15 + ((spec.seed * (i + 5) * 29) % 70) / 100);
+        const r = Math.min(w, h) * (0.35 + (i % 3) * 0.16);
+        const rad = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+        rad.addColorStop(0, spec.accents[i % spec.accents.length]);
+        rad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Futuristic 3D rings & geometric prism
+      ctx.save();
+      ctx.translate(w / 2, h * 0.48);
+      for (let i = 0; i < 9; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : spec.accents[0];
+        ctx.lineWidth = i === 4 ? 3 : 1.3;
+        const radius = Math.min(w, h) * (0.11 + i * 0.042);
+        ctx.ellipse(0, 0, radius, radius * (0.42 + (spec.seed % 4) * 0.14), (spec.seed + i) * 0.32, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Subtle cyber horizon grid
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      for (let y = h * 0.62; y < h; y += 26) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Starlight flecks
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let i = 0; i < 90; i++) {
+        const sx = ((spec.seed * 137 + i * 97) % 1000) / 1000 * w;
+        const sy = ((spec.seed * 251 + i * 61) % 1000) / 1000 * h;
+        const sr = (i % 3 === 0) ? 2.1 : 1.1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      return c.toDataURL("image/jpeg", 0.92);
+    }
+
+    const DEMO_SPECS = [
+      { id: "demo-1", name: "Cyber Nebula Prism 8K.jpg", orientation: "mobile", size: 4820000, seed: 11, colors: ["#050614", "#1b0b3b", "#061b2e"], accents: ["rgba(0,240,255,0.75)", "rgba(255,30,110,0.65)", "rgba(139,92,246,0.55)"] },
+      { id: "demo-2", name: "Crimson Eclipse Blade.jpg", orientation: "mobile", size: 5190000, seed: 23, colors: ["#08030a", "#3a071c", "#0f0518"], accents: ["rgba(255,30,110,0.82)", "rgba(251,191,36,0.55)", "rgba(168,85,247,0.45)"] },
+      { id: "demo-3", name: "Quantum Aurora Horizon 4K.jpg", orientation: "desktop", size: 6410000, seed: 37, colors: ["#030914", "#062b38", "#100826"], accents: ["rgba(16,185,129,0.72)", "rgba(0,240,255,0.7)", "rgba(99,102,241,0.5)"] },
+      { id: "demo-4", name: "Obsidian Gold Reactor.jpg", orientation: "mobile", size: 4210000, seed: 49, colors: ["#060608", "#241907", "#090b12"], accents: ["rgba(251,191,36,0.8)", "rgba(249,115,22,0.55)", "rgba(255,255,255,0.35)"] },
+      { id: "demo-5", name: "Synthwave Hypercore 4K.jpg", orientation: "desktop", size: 7120000, seed: 63, colors: ["#09031a", "#2d0b4e", "#071a33"], accents: ["rgba(236,72,153,0.78)", "rgba(0,240,255,0.72)", "rgba(139,92,246,0.65)"] },
+      { id: "demo-6", name: "Emerald Cryo Crystal.jpg", orientation: "mobile", size: 3940000, seed: 79, colors: ["#020e0c", "#063b32", "#041426"], accents: ["rgba(52,211,153,0.78)", "rgba(0,240,255,0.62)", "rgba(16,185,129,0.45)"] }
+    ];
+
+    // =========================================================================
+    // 3. APP STATE & CONFIG MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = "ai_wallpapers_hub_cfg_v2";
+    const FAV_KEY = "ai_wallpapers_hub_favs_v2";
+
+    const DEFAULT_CFG = Object.assign(
+      { siteName: "AI WALLPAPERS HUB", tagline: "Ultra-HD 3D Wallpaper Vault", mode: "apps_script", appsScriptUrl: "", folderId: "", apiKey: "" },
+      window.HUB_CONFIG || {}
+    );
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && (saved.appsScriptUrl || saved.apiKey)) {
+          return Object.assign({}, DEFAULT_CFG, saved);
+        }
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_CFG);
+    }
+
+    let config = loadConfig();
+    let wallpapers = [];
+    let filteredWallpapers = [];
+    let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+    let activeFilter = "all";
+    let activeLightboxIndex = -1;
+    let activeTab = config.mode || "apps_script";
+
+    const els = {
+      siteTitle: document.getElementById("siteTitle"),
+      siteTagline: document.getElementById("siteTagline"),
+      statusPill: document.getElementById("statusPill"),
+      statusText: document.getElementById("statusText"),
+      statTotal: document.getElementById("statTotal"),
+      statFavs: document.getElementById("statFavs"),
+      statSource: document.getElementById("statSource"),
+      galleryGrid: document.getElementById("galleryGrid"),
+      filterPills: document.getElementById("filterPills"),
+      searchInput: document.getElementById("searchInput"),
+      sortSelect: document.getElementById("sortSelect"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      openConnectBtn: document.getElementById("openConnectBtn"),
+      connectModal: document.getElementById("connectModal"),
+      closeConnectBtn: document.getElementById("closeConnectBtn"),
+      inputAppsScriptUrl: document.getElementById("inputAppsScriptUrl"),
+      inputFolderId1: document.getElementById("inputFolderId1"),
+      inputFolderId2: document.getElementById("inputFolderId2"),
+      inputApiKey: document.getElementById("inputApiKey"),
+      saveConnectBtn: document.getElementById("saveConnectBtn"),
+      copyScriptBtn: document.getElementById("copyScriptBtn"),
+      copyConfigBtn: document.getElementById("copyConfigBtn"),
+      resetDemoBtn: document.getElementById("resetDemoBtn"),
+      lightboxModal: document.getElementById("lightboxModal"),
+      closeLightboxBtn: document.getElementById("closeLightboxBtn"),
+      lightboxImg: document.getElementById("lightboxImg"),
+      phoneFrame: document.getElementById("phoneFrame"),
+      phoneImg: document.getElementById("phoneImg"),
+      modeArtBtn: document.getElementById("modeArtBtn"),
+      modePhoneBtn: document.getElementById("modePhoneBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      lbTitle: document.getElementById("lbTitle"),
+      lbDetails: document.getElementById("lbDetails"),
+      lbFavBtn: document.getElementById("lbFavBtn"),
+      lbShareBtn: document.getElementById("lbShareBtn"),
+      lbDownloadBtn: document.getElementById("lbDownloadBtn"),
+      lockTime: document.getElementById("lockTime"),
+      lockDate: document.getElementById("lockDate"),
+      toast: document.getElementById("toast")
+    };
+
+    if (config.siteName) els.siteTitle.textContent = config.siteName;
+    if (config.tagline) els.siteTagline.textContent = config.tagline;
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 3000);
+    }
+
+    function extractFolderId(input) {
+      if (!input) return "";
+      const s = String(input).trim();
+      const m1 = s.match(/folders\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return s;
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes || 0);
+      if (!b) return "HD";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
+      return (b / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function cleanName(name) {
+      return String(name || "Wallpaper").replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+    }
+
+    // Multi-endpoint Google Drive URL builders (handles 2024-2026 Drive CDN changes)
+    function driveThumbUrls(id) {
+      return [
+        `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
+        `https://lh3.googleusercontent.com/d/${id}=w1200`,
+        `https://drive.google.com/uc?export=view&id=${id}`
+      ];
+    }
+
+    function driveFullUrls(id) {
+      return [
+        `https://drive.google.com/thumbnail?id=${id}&sz=w2400`,
+        `https://lh3.googleusercontent.com/d/${id}=s0`,
+        `https://drive.google.com/uc?export=view&id=${id}`
+      ];
+    }
+
+    function attachFallbackImage(imgEl, urls) {
+      let idx = 0;
+      imgEl.onerror = () => {
+        idx++;
+        if (idx < urls.length) {
+          imgEl.src = urls[idx];
+        }
+      };
+      imgEl.src = urls[0];
+    }
+
+    // =========================================================================
+    // 4. DATA FETCHING (APPS SCRIPT / DRIVE API / DEMO)
+    // =========================================================================
+    async function loadWallpapers() {
+      els.galleryGrid.innerHTML = `<div class="state-box"><div class="spinner"></div><p>Syncing 3D Vault...</p></div>`;
+
+      const hasScript = config.mode === "apps_script" && config.appsScriptUrl;
+      const hasApi = config.mode === "api_key" && config.apiKey && config.folderId;
+
+      if (!hasScript && !hasApi) {
+        wallpapers = DEMO_SPECS.map((d, idx) => {
+          const url = generateDemoArtwork(d);
+          return {
+            id: d.id,
+            name: d.name,
+            title: cleanName(d.name),
+            size: d.size,
+            createdTime: new Date(Date.now() - idx * 86400000).toISOString(),
+            orientation: d.orientation,
+            thumbUrls: [url],
+            fullUrls: [url],
+            downloadUrl: url,
+            isDemo: true
+          };
+        });
+        setStatus(false, "Demo Vault", "DEMO");
+        renderGallery();
+        return;
+      }
+
+      try {
+        let rawList = [];
+        if (hasScript) {
+          const base = config.appsScriptUrl.trim();
+          const fid = extractFolderId(config.folderId);
+          const url = fid ? `${base}${base.includes("?") ? "&" : "?"}folderId=${encodeURIComponent(fid)}` : base;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Apps Script HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.ok === false) throw new Error(data.error || "Apps Script returned an error");
+          rawList = Array.isArray(data) ? data : (data.files || []);
+        } else {
+          const fid = extractFolderId(config.folderId);
+          const q = encodeURIComponent(`'${fid}' in parents and mimeType contains 'image/' and trashed = false`);
+          const fields = encodeURIComponent("files(id,name,mimeType,size,createdTime,imageMediaMetadata)");
+          const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=100&orderBy=createdTime%20desc&key=${encodeURIComponent(config.apiKey.trim())}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Google Drive API HTTP " + res.status);
+          const data = await res.json();
+          rawList = data.files || [];
+        }
+
+        wallpapers = rawList.map((f) => {
+          const meta = f.imageMediaMetadata || {};
+          let orientation = "mobile";
+          if (meta.width && meta.height) {
+            orientation = meta.width > meta.height ? "desktop" : "mobile";
+          } else if (/desktop|4k|wide|pc|landscape/i.test(f.name || "")) {
+            orientation = "desktop";
+          }
+          return {
+            id: f.id,
+            name: f.name || "Untitled",
+            title: cleanName(f.name),
+            size: Number(f.size || 0),
+            createdTime: f.createdTime || new Date().toISOString(),
+            orientation,
+            thumbUrls: driveThumbUrls(f.id),
+            fullUrls: driveFullUrls(f.id),
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${f.id}`,
+            isDemo: false
+          };
+        });
+
+        setStatus(true, `G-Drive Live (${wallpapers.length})`, "G-DRIVE");
+        renderGallery();
+        if (wallpapers.length === 0) {
+          showToast("Connected! Folder mein abhi koi image nahi mili.");
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus(false, "Sync Error", "ERROR");
+        els.galleryGrid.innerHTML = `
+          <div class="state-box">
+            <h3 style="margin-bottom:8px;color:#fca5a5;">Google Drive Sync Failed</h3>
+            <p style="color:var(--muted);max-width:520px;margin:0 auto 18px;font-size:0.88rem;line-height:1.6;">
+              ${escapeHtml(err.message || "Connection error")}. Check karein ki Drive folder <b>Anyone with the link → Viewer</b> hai aur Apps Script <b>Anyone</b> par deployed hai.
+            </p>
+            <button class="btn btn-primary" onclick="openConnectModal()">Fix Connection</button>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setStatus(isLive, label, sourceTag) {
+      els.statusPill.classList.toggle("live", isLive);
+      els.statusText.textContent = label;
+      els.statSource.textContent = sourceTag;
+    }
+
+    // =========================================================================
+    // 5. GALLERY RENDER & 3D TILT CARDS
+    // =========================================================================
+    function updateStats() {
+      els.statTotal.textContent = wallpapers.length;
+      els.statFavs.textContent = favorites.size;
+    }
+
+    function renderGallery() {
+      updateStats();
+      const q = (els.searchInput.value || "").trim().toLowerCase();
+      const sortBy = els.sortSelect.value;
+
+      filteredWallpapers = wallpapers.filter((w) => {
+        if (activeFilter === "fav" && !favorites.has(w.id)) return false;
+        if (activeFilter === "mobile" && w.orientation !== "mobile") return false;
+        if (activeFilter === "desktop" && w.orientation !== "desktop") return false;
+        if (q && !w.title.toLowerCase().includes(q) && !w.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filteredWallpapers.sort((a, b) => {
+        if (sortBy === "name") return a.title.localeCompare(b.title);
+        if (sortBy === "size") return (b.size || 0) - (a.size || 0);
+        return new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime();
+      });
+
+      if (filteredWallpapers.length === 0) {
+        els.galleryGrid.innerHTML = `<div class="state-box"><p style="color:var(--muted);">No wallpapers match your filter.</p></div>`;
+        return;
+      }
+
+      els.galleryGrid.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      filteredWallpapers.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "wall-card" + (item.orientation === "desktop" ? " landscape" : "");
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.alt = item.title;
+        img.onload = () => {
+          // Auto-detect true aspect ratio once image loads
+          if (img.naturalWidth && img.naturalHeight) {
+            const detected = img.naturalWidth > img.naturalHeight * 1.05 ? "desktop" : "mobile";
+            item.orientation = detected;
+            card.classList.toggle("landscape", detected === "desktop");
+          }
+        };
+        attachFallbackImage(img, item.thumbUrls);
+
+        const isFav = favorites.has(item.id);
+        card.innerHTML = `
+          <div class="card-glare"></div>
+          <div class="card-top-badges">
+            <span class="res-badge">${item.orientation === "desktop" ? "4K WIDE" : "HD PHONE"}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" aria-label="Favorite">${isFav ? "♥" : "♡"}</button>
+          </div>
+          <div class="card-overlay">
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <div class="card-meta">${formatBytes(item.size)}</div>
+            </div>
+            <a class="quick-dl" href="${item.downloadUrl}" target="_blank" rel="noopener" download="${escapeHtml(item.name)}" title="Download HD">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </a>
+          </div>
+        `;
+        card.prepend(img);
+
+        // Favorite toggle
+        const favBtn = card.querySelector(".fav-btn");
+        favBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleFavorite(item.id);
+        });
+
+        // Prevent download click from opening lightbox
+        card.querySelector(".quick-dl").addEventListener("click", (e) => e.stopPropagation());
+
+        // Open lightbox
+        card.addEventListener("click", () => openLightbox(index));
+
+        // 3D Tilt + Glossy Glare on Desktop Mouse
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rotY = (px - 0.5) * 14;
+          const rotX = (0.5 - py) * 14;
+          card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(8px)`;
+          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+
+        frag.appendChild(card);
+      });
+
+      els.galleryGrid.appendChild(frag);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      renderGallery();
+      if (activeLightboxIndex >= 0) syncLightboxMeta();
+    }
+
+    // =========================================================================
+    // 6. LIGHTBOX & LIVE IST LOCKSCREEN PREVIEW
+    // =========================================================================
+    function updateISTClock() {
+      const now = new Date();
+      try {
+        els.lockTime.textContent = now.toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+        els.lockDate.textContent = now.toLocaleDateString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          weekday: "long",
+          day: "numeric",
+          month: "short"
+        });
+      } catch (e) {
+        els.lockTime.textContent = now.toTimeString().slice(0, 5);
+      }
+    }
+    updateISTClock();
+    setInterval(updateISTClock, 15000);
+
+    function openLightbox(index) {
+      activeLightboxIndex = index;
+      syncLightboxMeta();
+      els.lightboxModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      els.lightboxModal.classList.remove("open");
+      document.body.style.overflow = "";
+      activeLightboxIndex = -1;
+    }
+
+    function syncLightboxMeta() {
+      const item = filteredWallpapers[activeLightboxIndex];
+      if (!item) return;
+      attachFallbackImage(els.lightboxImg, item.fullUrls);
+      attachFallbackImage(els.phoneImg, item.fullUrls);
+      els.lbTitle.textContent = item.title;
+      els.lbDetails.textContent = `${item.orientation === "desktop" ? "Desktop Wide" : "Phone Portrait"} • ${formatBytes(item.size)}`;
+      const isFav = favorites.has(item.id);
+      els.lbFavBtn.textContent = isFav ? "♥ Favorited" : "♡ Favorite";
+      els.lbDownloadBtn.href = item.downloadUrl;
+      els.lbDownloadBtn.setAttribute("download", item.name);
+    }
+
+    function setPreviewMode(mode) {
+      const isPhone = mode === "phone";
+      els.modeArtBtn.classList.toggle("active", !isPhone);
+      els.modePhoneBtn.classList.toggle("active", isPhone);
+      els.lightboxImg.style.display = isPhone ? "none" : "block";
+      els.phoneFrame.style.display = isPhone ? "block" : "none";
+    }
+
+    els.modeArtBtn.addEventListener("click", () => setPreviewMode("art"));
+    els.modePhoneBtn.addEventListener("click", () => setPreviewMode("phone"));
+    els.closeLightboxBtn.addEventListener("click", closeLightbox);
+    els.lightboxModal.addEventListener("click", (e) => { if (e.target === els.lightboxModal) closeLightbox(); });
+
+    els.prevBtn.addEventListener("click", () => {
+      if (!filteredWallpapers.length) return;
+      activeLightboxIndex = (activeLightboxIndex - 1 + filteredWallpapers.length) % filteredWallpapers.length;
+      syncLightboxMeta();
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      if (!filteredWallpapers.length) return;
+      activeLightboxIndex = (activeLightboxIndex + 1) % filteredWallpapers.length;
+      syncLightboxMeta();
+    });
+
+    els.lbFavBtn.addEventListener("click", () => {
+      const item = filteredWallpapers[activeLightboxIndex];
+      if (item) toggleFavorite(item.id);
+    });
+
+    els.lbShareBtn.addEventListener("click", async () => {
+      const item = filteredWallpapers[activeLightboxIndex];
+      if (!item) return;
+      const shareUrl = item.isDemo ? window.location.href : `https://drive.google.com/file/d/${item.id}/view`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: item.title, url: shareUrl });
+        } else {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("Wallpaper link copied!");
+        }
+      } catch (e) {}
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!els.lightboxModal.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") els.prevBtn.click();
+      if (e.key === "ArrowRight") els.nextBtn.click();
+    });
+
+    // Touch Swipe in Lightbox
+    let touchStartX = 0;
+    document.getElementById("lightboxStage").addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.getElementById("lightboxStage").addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 48) {
+        if (dx > 0) els.prevBtn.click();
+        else els.nextBtn.click();
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 7. CONNECT G-DRIVE MODAL & COPY HELPERS
+    // =========================================================================
+    function setTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("tabAppsScript").style.display = tab === "apps_script" ? "block" : "none";
+      document.getElementById("tabApiKey").style.display = tab === "api_key" ? "block" : "none";
+    }
+
+    function openConnectModal() {
+      els.inputAppsScriptUrl.value = config.appsScriptUrl || "";
+      els.inputFolderId1.value = config.folderId || "";
+      els.inputFolderId2.value = config.folderId || "";
+      els.inputApiKey.value = config.apiKey || "";
+      setTab(config.mode || "apps_script");
+      els.connectModal.classList.add("open");
+    }
+    window.openConnectModal = openConnectModal;
+
+    function closeConnectModal() {
+      els.connectModal.classList.remove("open");
+    }
+
+    els.openConnectBtn.addEventListener("click", openConnectModal);
+    els.closeConnectBtn.addEventListener("click", closeConnectModal);
+    els.connectModal.addEventListener("click", (e) => { if (e.target === els.connectModal) closeConnectModal(); });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    els.saveConnectBtn.addEventListener("click", () => {
+      if (activeTab === "apps_script") {
+        config.mode = "apps_script";
+        config.appsScriptUrl = els.inputAppsScriptUrl.value.trim();
+        config.folderId = extractFolderId(els.inputFolderId1.value);
+      } else {
+        config.mode = "api_key";
+        config.folderId = extractFolderId(els.inputFolderId2.value);
+        config.apiKey = els.inputApiKey.value.trim();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      closeConnectModal();
+      showToast("Saved! Connecting to Google Drive...");
+      loadWallpapers();
+    });
+
+    els.resetDemoBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      config = Object.assign({}, DEFAULT_CFG, { appsScriptUrl: "", apiKey: "", folderId: "" });
+      closeConnectModal();
+      showToast("Switched to Demo Vault");
+      loadWallpapers();
+    });
+
+    els.copyScriptBtn.addEventListener("click", async () => {
+      const fid = extractFolderId(els.inputFolderId1.value || config.folderId) || "YAHAN_APNA_FOLDER_ID_DAALEIN";
+      const snippet = `var DEFAULT_FOLDER_ID = "${fid}";
+
+function doGet(e) {
+  try {
+    var folderId = (e && e.parameter && e.parameter.folderId) ? e.parameter.folderId : DEFAULT_FOLDER_ID;
+    var folder = DriveApp.getFolderById(folderId);
+    var files = folder.getFiles();
+    var list = [];
+    while (files.hasNext()) {
+      var f = files.next();
+      var mime = f.getMimeType();
+      if (mime && mime.indexOf("image/") === 0) {
+        list.push({
+          id: f.getId(),
+          name: f.getName(),
+          mimeType: mime,
+          size: f.getSize(),
+          createdTime: f.getDateCreated().toISOString()
+        });
+      }
+    }
+    list.sort(function(a, b) {
+      return new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime();
+    });
+    return ContentService.createTextOutput(JSON.stringify(list)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+      try {
+        await navigator.clipboard.writeText(snippet);
+        showToast("Clean Code.gs copied! Paste it in script.google.com");
+      } catch (e) {
+        showToast("Clipboard blocked — open Code.gs from ZIP");
+      }
+    });
+
+    els.copyConfigBtn.addEventListener("click", async () => {
+      const out = {
+        siteName: config.siteName || "AI WALLPAPERS HUB",
+        tagline: config.tagline || "Ultra-HD 3D Wallpaper Vault",
+        mode: activeTab,
+        appsScriptUrl: activeTab === "apps_script" ? els.inputAppsScriptUrl.value.trim() : "",
+        folderId: extractFolderId(activeTab === "apps_script" ? els.inputFolderId1.value : els.inputFolderId2.value),
+        apiKey: activeTab === "api_key" ? els.inputApiKey.value.trim() : ""
+      };
+      const fileContent = `window.HUB_CONFIG = ${JSON.stringify(out, null, 2)};\n`;
+      try {
+        await navigator.clipboard.writeText(fileContent);
+        showToast("config.js copied! Replace config.js on GitHub");
+      } catch (e) {
+        showToast("Clipboard blocked — edit config.js directly");
+      }
+    });
+
+    // Filters, Search, Sort, Refresh
+    els.filterPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      els.filterPills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === btn));
+      renderGallery();
+    });
+
+    els.searchInput.addEventListener("input", renderGallery);
+    els.sortSelect.addEventListener("change", renderGallery);
+    els.refreshBtn.addEventListener("click", () => {
+      showToast("Refreshing gallery...");
+      loadWallpapers();
+    });
+
+    // Boot
+    loadWallpapers();
+  </script>
+</body>
+</html>
